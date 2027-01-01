@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>星际疾驰 Star Dash HD — 自由深空飞行与陨石躲避</title>
-  <meta name="description" content="高精度光影纯太空自由飞行躲避游戏：无地面束缚，长按空格持续推进穿梭深空，躲避多材质随机大小太空小行星碎片与全方向带火下坠陨石，防灼烧过热与高反差昼夜翻转。" />
+  <meta name="description" content="高精度光影纯太空自由飞行躲避游戏：无地面束缚，自由穿梭全屏四向，躲避多材质小行星碎片、全方向带火下坠陨石，以及每过千余分降临的四种超巨型陨石撞击危机。" />
   <style>
     :root {
       --bg: #040710;
@@ -221,20 +221,47 @@
     .start-btn:hover { filter: brightness(1.06); transform: translateY(-1px); }
     .start-btn:active { transform: scale(0.97); }
 
+    .mega-banner {
+      position: absolute;
+      top: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 5;
+      display: none;
+      align-items: center;
+      gap: 10px;
+      padding: 6px 16px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, rgba(127, 29, 29, 0.92), rgba(154, 52, 18, 0.9));
+      border: 1px solid rgba(251, 146, 60, 0.85);
+      color: #fef3c7;
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      white-space: nowrap;
+      box-shadow: 0 0 24px rgba(239, 68, 68, 0.55);
+      pointer-events: none;
+    }
+    .mega-banner.on { display: inline-flex; animation: megaPulse 0.55s ease-in-out infinite alternate; }
+    @keyframes megaPulse {
+      from { transform: translateX(-50%) scale(0.98); box-shadow: 0 0 14px rgba(239, 68, 68, 0.45); }
+      to   { transform: translateX(-50%) scale(1.03); box-shadow: 0 0 28px rgba(249, 115, 22, 0.8); }
+    }
+
     .mobile-controls {
       width: 100%;
       max-width: 980px;
       display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
     }
     .ctrl-btn {
-      padding: 15px 14px;
+      padding: 14px 8px;
       border-radius: 14px;
       background: rgba(15, 23, 42, 0.88);
       border: 1px solid rgba(148, 163, 184, 0.24);
       color: #e2e8f0;
-      font-size: 15px;
+      font-size: 14px;
       font-weight: 800;
       letter-spacing: 0.03em;
       cursor: pointer;
@@ -324,24 +351,28 @@
 
     <div class="stage-wrap" id="stageWrap">
       <canvas id="game" width="960" height="340"></canvas>
+      <div class="mega-banner" id="megaBanner">⚠️ 巨型陨石撞击预警</div>
       <div class="overlay" id="overlay">
         <div class="overlay-card">
           <h2 id="ovTitle">🚀 星际疾驰 · 自由深空</h2>
-          <p id="ovDesc">按住 <strong>空格 / ↑ / W / 屏幕</strong> 启动推进器持续爬升，松手自然下沉，<strong>↓ / S</strong> 加速俯冲。<br/>躲避大小随机的多材质小行星碎片与全方向坠落的<strong>炽热陨石</strong>——陨石尾焰会持续<strong>灼烧机体</strong>（不会一击致命），脱离火尾即可自动散热恢复！</p>
+          <p id="ovDesc">按住 <strong>空格 / ↑ / W</strong> 持续爬升，<strong>↓ / S</strong> 加速俯冲，<strong>← → / A D</strong> 左右机动。<br/>躲避多材质小行星碎片与带火下坠陨石（火尾仅持续灼烧不秒杀）；每过 <strong>1000 余分</strong>将迎来<strong>四种超巨型陨石撞击</strong>，需随机应变速撤至屏幕四角中的安全区！</p>
           <button class="start-btn" id="startBtn" type="button">按 空格 / 点击起飞</button>
         </div>
       </div>
     </div>
 
     <div class="mobile-controls">
-      <button class="ctrl-btn duck-btn" id="btnDuck" type="button">⬇ 加速下潜</button>
-      <button class="ctrl-btn jump-btn" id="btnJump" type="button">⬆ 持续推进 / 起飞</button>
+      <button class="ctrl-btn" id="btnLeft" type="button">⬅ 左飞</button>
+      <button class="ctrl-btn" id="btnRight" type="button">➡ 右飞</button>
+      <button class="ctrl-btn duck-btn" id="btnDuck" type="button">⬇ 下潜</button>
+      <button class="ctrl-btn jump-btn" id="btnJump" type="button">⬆ 推进</button>
     </div>
 
     <div class="tips-bar">
       <div class="tips-keys">
-        <span><kbd>Space</kbd> / <kbd>↑</kbd> / <kbd>W</kbd> 按住持续上升</span>
-        <span><kbd>↓</kbd> / <kbd>S</kbd> 加速下潜</span>
+        <span><kbd>Space</kbd> / <kbd>↑</kbd> / <kbd>W</kbd> 持续上升</span>
+        <span><kbd>↓</kbd> / <kbd>S</kbd> 下潜</span>
+        <span><kbd>←</kbd><kbd>→</kbd> / <kbd>A</kbd><kbd>D</kbd> 左右机动（躲避巨陨四角）</span>
         <span><kbd>P</kbd> 暂停 · <kbd>M</kbd> 静音</span>
       </div>
       <span id="zoneLabel">当前空域：深空暗夜</span>
@@ -358,6 +389,8 @@
   const H = 340;
   const TOP_BOUND = 24;
   const BOT_BOUND = H - 24;
+  const LEFT_BOUND = 46;
+  const RIGHT_BOUND = W - 46;
 
   // UI elements
   const scoreEl = document.getElementById('scoreVal');
@@ -376,6 +409,9 @@
   const pauseBtn = document.getElementById('pauseBtn');
   const btnJump = document.getElementById('btnJump');
   const btnDuck = document.getElementById('btnDuck');
+  const btnLeft = document.getElementById('btnLeft');
+  const btnRight = document.getElementById('btnRight');
+  const megaBanner = document.getElementById('megaBanner');
 
   // High-DPI supersampled rendering (up to 2.5x)
   function setupCanvas() {
@@ -438,6 +474,20 @@
     milestone() { playTone(660, 660, 0.08, 'square', 0.07, 0); playTone(990, 990, 0.14, 'square', 0.08, 0.09); },
     shieldGet() { playTone(520, 880, 0.12, 'sine', 0.12, 0); playTone(880, 1320, 0.16, 'triangle', 0.10, 0.08); },
     shieldBreak() { playTone(440, 120, 0.22, 'sawtooth', 0.13, 0); playTone(760, 200, 0.16, 'triangle', 0.09, 0.03); },
+    megaAlarm() {
+      playTone(540, 780, 0.18, 'sawtooth', 0.09, 0);
+      playTone(780, 520, 0.18, 'sawtooth', 0.08, 0.20);
+      playTone(540, 820, 0.22, 'sawtooth', 0.09, 0.42);
+    },
+    megaRoar() {
+      playTone(115, 42, 0.65, 'sawtooth', 0.16, 0);
+      playTone(76, 38, 0.85, 'triangle', 0.14, 0.06);
+    },
+    megaSurvive() {
+      playTone(523, 659, 0.10, 'triangle', 0.11, 0);
+      playTone(659, 784, 0.12, 'triangle', 0.11, 0.09);
+      playTone(784, 1046, 0.22, 'sine', 0.13, 0.19);
+    },
     crash() { playTone(180, 48, 0.28, 'sawtooth', 0.16, 0); playTone(120, 42, 0.34, 'square', 0.10, 0.04); }
   };
 
@@ -619,10 +669,111 @@
   let meteorSpawnTimer = 2.2;
   let shieldSpawnTimer = 11.5;
 
-  // Player (Free-Flight Mini Star Cruiser)
+  // ==================== 4-CORNER COLOSSAL METEORITE IMPACT SYSTEM ====================
+  // Triggers every ~1050-1380 pts: player must adapt and fly into the randomly designated safe corner!
+  const SAFE_CORNERS = {
+    TL: {
+      id: 'TL', label: '左上角',
+      box: { x: 14, y: 12, w: 186, h: 112 },
+      cx: 96, cy: 64,
+      p0: { x: W + 170, y: 46 },
+      p1: { x: 785, y: 332 },
+      p2: { x: -195, y: 278 }
+    },
+    BL: {
+      id: 'BL', label: '左下角',
+      box: { x: 14, y: H - 124, w: 186, h: 112 },
+      cx: 96, cy: H - 64,
+      p0: { x: W + 170, y: H - 46 },
+      p1: { x: 785, y: H - 332 },
+      p2: { x: -195, y: H - 278 }
+    },
+    TR: {
+      id: 'TR', label: '右上角',
+      box: { x: W - 200, y: 12, w: 186, h: 112 },
+      cx: W - 96, cy: 64,
+      p0: { x: -170, y: 46 },
+      p1: { x: W - 785, y: 332 },
+      p2: { x: W + 195, y: 278 }
+    },
+    BR: {
+      id: 'BR', label: '右下角',
+      box: { x: W - 200, y: H - 124, w: 186, h: 112 },
+      cx: W - 96, cy: H - 64,
+      p0: { x: -170, y: H - 46 },
+      p1: { x: W - 785, y: H - 332 },
+      p2: { x: W + 195, y: H - 278 }
+    }
+  };
+  const CORNER_KEYS = ['TL', 'BL', 'TR', 'BR'];
+
+  // 4 Ultra-Detailed Colossal Meteorite Archetypes
+  const MEGA_TYPES = {
+    magma: {
+      id: 'magma',
+      name: '熔核炼狱巨陨',
+      radius: 144,
+      wakeOuter: ['rgba(251, 146, 60, 0.85)', 'rgba(239, 68, 68, 0.48)', 'rgba(185, 28, 28, 0)'],
+      wakeInner: ['rgba(254, 240, 138, 0.96)', 'rgba(249, 115, 22, 0.56)', 'rgba(249, 115, 22, 0)'],
+      shockCol: ['rgba(255, 251, 235, 0.95)', 'rgba(251, 146, 60, 0.62)'],
+      rockStops: ['#b45309', '#451a03', '#140603'],
+      rimStroke: '#fb923c',
+      veinOuter: '#f97316',
+      veinInner: '#fef08a',
+      emberCols: ['#fde047', '#f97316', '#ef4444']
+    },
+    cryo: {
+      id: 'cryo',
+      name: '玄冰彗核巨陨',
+      radius: 140,
+      wakeOuter: ['rgba(56, 189, 248, 0.82)', 'rgba(14, 165, 233, 0.45)', 'rgba(3, 105, 161, 0)'],
+      wakeInner: ['rgba(240, 249, 255, 0.95)', 'rgba(125, 211, 252, 0.58)', 'rgba(56, 189, 248, 0)'],
+      shockCol: ['rgba(240, 249, 255, 0.95)', 'rgba(56, 189, 248, 0.62)'],
+      rockStops: ['#7dd3fc', '#0c4a6e', '#041426'],
+      rimStroke: '#bae6fd',
+      veinOuter: '#38bdf8',
+      veinInner: '#e0f2fe',
+      emberCols: ['#e0f2fe', '#7dd3fc', '#38bdf8']
+    },
+    iron_core: {
+      id: 'iron_core',
+      name: '铁镍重核巨陨',
+      radius: 146,
+      wakeOuter: ['rgba(251, 191, 36, 0.82)', 'rgba(217, 119, 6, 0.45)', 'rgba(120, 53, 15, 0)'],
+      wakeInner: ['rgba(255, 255, 255, 0.96)', 'rgba(253, 224, 71, 0.56)', 'rgba(245, 158, 11, 0)'],
+      shockCol: ['rgba(255, 255, 255, 0.95)', 'rgba(251, 191, 36, 0.6)'],
+      rockStops: ['#cbd5e1', '#475569', '#0f172a'],
+      rimStroke: '#f8fafc',
+      veinOuter: '#fbbf24',
+      veinInner: '#ffffff',
+      emberCols: ['#ffffff', '#fef08a', '#fbbf24']
+    },
+    void_crystal: {
+      id: 'void_crystal',
+      name: '紫晶虚空巨陨',
+      radius: 142,
+      wakeOuter: ['rgba(192, 132, 252, 0.84)', 'rgba(168, 85, 247, 0.46)', 'rgba(88, 28, 135, 0)'],
+      wakeInner: ['rgba(250, 232, 255, 0.95)', 'rgba(232, 121, 249, 0.56)', 'rgba(192, 132, 252, 0)'],
+      shockCol: ['rgba(253, 244, 255, 0.95)', 'rgba(217, 70, 239, 0.62)'],
+      rockStops: ['#a855f7', '#3b0764', '#10031e'],
+      rimStroke: '#e879f9',
+      veinOuter: '#d946ef',
+      veinInner: '#fae8ff',
+      emberCols: ['#fae8ff', '#e879f9', '#a855f7']
+    }
+  };
+  const MEGA_TYPE_KEYS = ['magma', 'cryo', 'iron_core', 'void_crystal'];
+
+  let nextMegaScore = 1050 + Math.floor(Math.random() * 330);
+  let lastMegaCorner = null;
+  let megaTypeBag = [];
+  let megaEvent = null; // null | { phase: 'warning'|'impact'|'cooldown', timer, maxTimer, corner, type, x, y, vx, vy, rot, rotSpd, geo, orbitShards, alarmBeeped }
+
+  // Player (Free-Flight 2D Mini Star Cruiser)
   const player = {
     x: 132,
     y: H * 0.5,
+    vx: 0,
     vy: 0,
     w: 50,
     h: 30,
@@ -643,8 +794,8 @@
   let shockwaves = [];
   let floatTexts = [];
 
-  // Input state
-  const keys = { thrust: false, dive: false };
+  // Input state (full 2D deep-space maneuvering)
+  const keys = { thrust: false, dive: false, left: false, right: false };
 
   function setThrust(down) {
     if (down) {
@@ -681,7 +832,15 @@
     meteorSpawnTimer = 2.0;
     shieldSpawnTimer = 11.5;
 
+    nextMegaScore = 1050 + Math.floor(Math.random() * 330);
+    lastMegaCorner = null;
+    megaTypeBag = [];
+    megaEvent = null;
+    megaBanner.classList.remove('on');
+
+    player.x = 132;
     player.y = H * 0.5;
+    player.vx = 0;
     player.vy = 0;
     player.shield = false;
     player.invuln = 0;
@@ -692,6 +851,8 @@
     player.tilt = 0;
     keys.thrust = false;
     keys.dive = false;
+    keys.left = false;
+    keys.right = false;
 
     obstacles = [];
     warnings = [];
@@ -710,6 +871,8 @@
       state = 'paused';
       keys.thrust = false;
       keys.dive = false;
+      keys.left = false;
+      keys.right = false;
       pauseBtn.textContent = '▶';
       ovTitle.textContent = '⏸ 航行已暂停';
       ovDesc.innerHTML = '按 <strong>P</strong> / <strong>空格</strong> 或点击下方按钮继续星际自由飞行。';
@@ -728,6 +891,9 @@
     gameOverLock = 0.35;
     keys.thrust = false;
     keys.dive = false;
+    keys.left = false;
+    keys.right = false;
+    megaBanner.classList.remove('on');
     screenShake = 15;
     SFX.crash();
     spawnBurst(player.x, player.y, '#fde047', 22, 290, 'spark');
@@ -826,6 +992,116 @@
 
     return { pts, craters, vein, facet, matKey };
   }
+
+  // High-detail colossal meteorite procedural geometry (24 vertices, 9 craters, branching fissures, crystal spires/facets)
+  function makeColossalGeo(radius, typeId, seed) {
+    const pts = [];
+    const n = 24;
+    for (let i = 0; i < n; i++) {
+      const a = (Math.PI * 2 * i) / n;
+      const j1 = Math.sin(seed * 9.3 + i * 2.7) * 0.085;
+      const j2 = Math.cos(seed * 5.1 + i * 5.3) * 0.055;
+      const spire = (typeId === 'cryo' || typeId === 'void_crystal') && (i % 4 === 0) ? 0.11 : 0;
+      const jitter = 0.90 + j1 + j2 + spire;
+      pts.push({ x: Math.cos(a) * radius * jitter, y: Math.sin(a) * radius * jitter });
+    }
+    const craters = [];
+    for (let c = 0; c < 9; c++) {
+      const ang = seed * 2.9 + c * 1.65;
+      const dist = 0.18 + seededRand(seed + c * 7.7) * 0.52;
+      craters.push({
+        x: Math.cos(ang) * radius * dist,
+        y: Math.sin(ang) * radius * dist,
+        r: radius * (0.08 + seededRand(seed + c * 3.9) * 0.10)
+      });
+    }
+    // 5 branching magma / energy / slag fissures across the giant surface
+    const veins = [];
+    for (let v = 0; v < 5; v++) {
+      const startA = (Math.PI * 2 * v) / 5 + seededRand(seed + v * 4.1) * 0.5;
+      const chain = [];
+      let cx = Math.cos(startA) * radius * 0.14;
+      let cy = Math.sin(startA) * radius * 0.14;
+      chain.push({ x: cx, y: cy });
+      for (let s = 1; s <= 4; s++) {
+        const a = startA + (seededRand(seed + v * 17 + s * 3) - 0.5) * 0.85;
+        cx += Math.cos(a) * radius * 0.20;
+        cy += Math.sin(a) * radius * 0.20;
+        chain.push({ x: cx, y: cy });
+      }
+      veins.push(chain);
+    }
+    // Crystal clusters for cryo / void_crystal or metallic plates for iron_core
+    const crystals = [];
+    for (let k = 0; k < 7; k++) {
+      const a = (Math.PI * 2 * k) / 7 + seededRand(seed + k * 6.3) * 0.4;
+      const dist = 0.42 + seededRand(seed + k * 2.8) * 0.34;
+      crystals.push({
+        x: Math.cos(a) * radius * dist,
+        y: Math.sin(a) * radius * dist,
+        ang: a,
+        len: radius * (0.16 + seededRand(seed + k * 8.2) * 0.14),
+        w: radius * (0.06 + seededRand(seed + k * 5.4) * 0.04)
+      });
+    }
+    // Orbiting mini rock fragments caught in the colossal meteorite's wake/gravity
+    const orbitShards = Array.from({ length: 10 }, (_, idx) => ({
+      ang: (Math.PI * 2 * idx) / 10 + Math.random() * 0.4,
+      dist: radius * (1.08 + Math.random() * 0.26),
+      r: 3.5 + Math.random() * 5.5,
+      spd: (Math.random() < 0.5 ? -1 : 1) * (1.2 + Math.random() * 1.4)
+    }));
+    return { pts, craters, veins, crystals, orbitShards };
+  }
+
+  function evalQuadBezier(p0, p1, p2, t) {
+    const mt = 1 - t;
+    return {
+      x: mt * mt * p0.x + 2 * mt * t * p1.x + t * t * p2.x,
+      y: mt * mt * p0.y + 2 * mt * t * p1.y + t * t * p2.y,
+      dx: 2 * mt * (p1.x - p0.x) + 2 * t * (p2.x - p1.x),
+      dy: 2 * mt * (p1.y - p0.y) + 2 * t * (p2.y - p1.y)
+    };
+  }
+
+  function triggerMegaMeteorEvent() {
+    // Pick random safe corner (never identical twice in a row)
+    const cornerPool = CORNER_KEYS.filter(k => k !== lastMegaCorner);
+    const cornerKey = cornerPool[Math.floor(Math.random() * cornerPool.length)];
+    lastMegaCorner = cornerKey;
+    const corner = SAFE_CORNERS[cornerKey];
+
+    // Pick colossal meteorite archetype from shuffled bag so all 4 appear evenly
+    if (megaTypeBag.length === 0) {
+      megaTypeBag = [...MEGA_TYPE_KEYS].sort(() => Math.random() - 0.5);
+    }
+    const typeKey = megaTypeBag.pop();
+    const mType = MEGA_TYPES[typeKey];
+    const geo = makeColossalGeo(mType.radius, mType.id, Math.random() * 300);
+
+    megaEvent = {
+      phase: 'warning',
+      timer: 3.4,
+      maxTimer: 3.4,
+      corner,
+      type: mType,
+      x: corner.p0.x,
+      y: corner.p0.y,
+      vx: -400,
+      vy: 0,
+      rot: Math.random() * Math.PI * 2,
+      rotSpd: (Math.random() < 0.5 ? -1 : 1) * 0.55,
+      geo,
+      alarmTick: 0
+    };
+    // Clear pending small meteorite warnings so player focuses on dodging to the safe corner
+    warnings = [];
+    SFX.megaAlarm();
+    megaBanner.textContent = `⚠️ ${mType.name} 来袭！速撤至【${corner.label}】安全区 (3.4s)`;
+    megaBanner.classList.add('on');
+    spawnFloat(W * 0.5, H * 0.35, `⚠️ 巨陨撞击 · 撤往【${corner.label}】！`, '#fde047');
+  }
+
 
   // Anti-deadlock check: verifies candidate trajectory won't block the guaranteed safe corridor
   // or create an unnavigable wall with existing obstacles at the player's horizontal column
@@ -1084,13 +1360,30 @@
       ay = 1280;  // active accelerated dive
     }
     player.vy += ay * dt;
-    // Soft air/inertial damping for buttery control
+    // Horizontal maneuvering (A/D or Left/Right) so player can reach all 4 corners!
+    let ax = 0;
+    if (keys.left && !keys.right) ax = -2200;
+    else if (keys.right && !keys.left) ax = 2200;
+    player.vx += ax * dt;
+
+    // Soft inertial damping for buttery 2D control
     player.vy *= Math.pow(0.92, dt * 60);
-    // Clamp vertical speed
+    player.vx *= Math.pow(ax === 0 ? 0.84 : 0.92, dt * 60);
+
+    // Clamp velocities
     player.vy = Math.max(-360, Math.min(410, player.vy));
+    player.vx = Math.max(-460, Math.min(460, player.vx));
+    player.x += player.vx * dt;
     player.y += player.vy * dt;
 
-    // Soft viewport top/bottom boundary containment
+    // Soft viewport 4-edge boundary containment
+    if (player.x < LEFT_BOUND) {
+      player.x = LEFT_BOUND;
+      if (player.vx < 0) player.vx = 0;
+    } else if (player.x > RIGHT_BOUND) {
+      player.x = RIGHT_BOUND;
+      if (player.vx > 0) player.vx = 0;
+    }
     if (player.y < TOP_BOUND) {
       player.y = TOP_BOUND;
       if (player.vy < 0) player.vy = 0;
@@ -1122,18 +1415,25 @@
       });
     }
 
-    // Spawn Asteroid Debris & Fiery Meteorites (scaled by score)
-    const diffFactor = Math.min(1, score / 1400);
-    debrisSpawnTimer -= dt;
-    if (debrisSpawnTimer <= 0) {
-      spawnDebris();
-      debrisSpawnTimer = lerp(1.05, 0.56, diffFactor) + Math.random() * 0.42;
+    // Trigger Colossal 4-Corner Meteorite Impact every ~1050-1380 pts
+    if (!megaEvent && score >= nextMegaScore) {
+      triggerMegaMeteorEvent();
     }
 
-    meteorSpawnTimer -= dt;
-    if (meteorSpawnTimer <= 0) {
-      spawnMeteorWithWarning();
-      meteorSpawnTimer = lerp(2.1, 0.92, diffFactor) + Math.random() * 0.72;
+    // Spawn Asteroid Debris & Fiery Meteorites (paused during Mega-Meteorite crisis)
+    const diffFactor = Math.min(1, score / 1400);
+    if (!megaEvent) {
+      debrisSpawnTimer -= dt;
+      if (debrisSpawnTimer <= 0) {
+        spawnDebris();
+        debrisSpawnTimer = lerp(1.05, 0.56, diffFactor) + Math.random() * 0.42;
+      }
+
+      meteorSpawnTimer -= dt;
+      if (meteorSpawnTimer <= 0) {
+        spawnMeteorWithWarning();
+        meteorSpawnTimer = lerp(2.1, 0.92, diffFactor) + Math.random() * 0.72;
+      }
     }
 
     // Update Edge Warnings -> Launch Meteorites
@@ -1247,6 +1547,116 @@
         const burnRadius = ob.r * 0.52 + 12;
         if (dTail < burnRadius) {
           burnedThisFrame = true;
+        }
+      }
+    }
+
+    // Update Active Colossal Meteorite Event
+    if (megaEvent) {
+      const ev = megaEvent;
+      if (ev.phase === 'warning') {
+        ev.timer -= dt;
+        ev.alarmTick += dt;
+        if (ev.alarmTick >= 1.1 && ev.timer > 0.4) {
+          ev.alarmTick = 0;
+          SFX.megaAlarm();
+        }
+        // Subtle mounting rumble as impact nears
+        screenShake = Math.max(screenShake, (1 - ev.timer / ev.maxTimer) * 3.5);
+        megaBanner.textContent = `⚠️ ${ev.type.name} 来袭！速撤至【${ev.corner.label}】安全区 (${Math.max(0, ev.timer).toFixed(1)}s)`;
+        if (ev.timer <= 0) {
+          ev.phase = 'impact';
+          ev.timer = 0;
+          ev.maxTimer = 2.15; // sweeping duration across entire viewport
+          SFX.megaRoar();
+          screenShake = 12;
+          megaBanner.textContent = `☄️ ${ev.type.name} 正在掠过！坚守【${ev.corner.label}】！`;
+        }
+      } else if (ev.phase === 'impact') {
+        ev.timer += dt;
+        const prog = Math.min(1, ev.timer / ev.maxTimer);
+        // Smooth ease-in-out acceleration as the giant body tears across the screen
+        const bez = evalQuadBezier(ev.corner.p0, ev.corner.p1, ev.corner.p2, prog);
+        ev.x = bez.x;
+        ev.y = bez.y;
+        ev.vx = bez.dx / ev.maxTimer;
+        ev.vy = bez.dy / ev.maxTimer;
+        ev.rot += ev.rotSpd * dt;
+        for (const sh of ev.geo.orbitShards) sh.ang += sh.spd * dt;
+
+        screenShake = Math.max(screenShake, 7.5 * Math.sin(prog * Math.PI));
+
+        // Emit colossal wake embers & debris sparks
+        const vLen = Math.hypot(ev.vx, ev.vy) || 1;
+        const bx = -ev.vx / vLen;
+        const by = -ev.vy / vLen;
+        for (let k = 0; k < 3; k++) {
+          const spread = (Math.random() - 0.5) * ev.type.radius * 1.45;
+          const perpX = -by * spread;
+          const perpY = bx * spread;
+          const cols = ev.type.emberCols;
+          particles.push({
+            x: ev.x + bx * ev.type.radius * 0.55 + perpX,
+            y: ev.y + by * ev.type.radius * 0.55 + perpY,
+            vx: bx * (110 + Math.random() * 140) + (Math.random() - 0.5) * 45,
+            vy: by * (110 + Math.random() * 140) + (Math.random() - 0.5) * 45,
+            r: 2.2 + Math.random() * 3.4,
+            life: 0.25 + Math.random() * 0.24,
+            maxLife: 0.49,
+            color: cols[Math.floor(Math.random() * cols.length)],
+            kind: Math.random() < 0.25 ? 'smoke' : 'ember'
+          });
+        }
+
+        // Collision check against giant rock core + scorching wake
+        if (player.invuln <= 0) {
+          const distMega = Math.hypot(player.x - ev.x, player.y - ev.y);
+          const megaHitR = ev.type.radius * 0.88;
+          if (distMega < megaHitR + shipHitR) {
+            if (player.shield) {
+              player.shield = false;
+              player.invuln = 1.15;
+              screenShake = 13;
+              SFX.shieldBreak();
+              spawnShockwave(player.x, player.y, '#38bdf8', 70, 0.38);
+              spawnFloat(player.x, player.y - 34, '🛡️ 护盾抵挡巨陨冲击！', '#7dd3fc');
+              // Push ship gently toward safe corner
+              player.vx += Math.sign(ev.corner.cx - player.x) * 260;
+              player.vy += Math.sign(ev.corner.cy - player.y) * 220;
+              updateHUD();
+            } else {
+              gameOver('impact');
+              return;
+            }
+          } else {
+            // Blazing colossal plasma wake behind the giant meteorite (burns hull rapidly if grazed!)
+            const wakeStartX = ev.x + bx * (ev.type.radius * 0.65);
+            const wakeStartY = ev.y + by * (ev.type.radius * 0.65);
+            const wakeEndX = ev.x + bx * (ev.type.radius * 2.4);
+            const wakeEndY = ev.y + by * (ev.type.radius * 2.4);
+            const dWake = pointToSegDist(player.x, player.y, wakeStartX, wakeStartY, wakeEndX, wakeEndY);
+            if (dWake < ev.type.radius * 0.68) {
+              burnedThisFrame = true;
+            }
+          }
+        }
+
+        if (prog >= 1) {
+          // Survived the colossal meteorite impact!
+          ev.phase = 'cooldown';
+          ev.timer = 1.1;
+          megaBanner.classList.remove('on');
+          SFX.megaSurvive();
+          distance += 150 / 0.024; // +150 bonus score
+          milestoneFlash = 0.9;
+          spawnFloat(player.x, Math.max(48, player.y - 32), '🏆 巨陨撞击生还 +150!', '#34d399');
+          nextMegaScore = score + 150 + 1050 + Math.floor(Math.random() * 330);
+          updateHUD();
+        }
+      } else if (ev.phase === 'cooldown') {
+        ev.timer -= dt;
+        if (ev.timer <= 0) {
+          megaEvent = null;
         }
       }
     }
@@ -2127,6 +2537,293 @@
     }
   }
 
+
+  function drawMegaWarningOverlay() {
+    if (!megaEvent || (megaEvent.phase !== 'warning' && megaEvent.phase !== 'impact')) return;
+    const ev = megaEvent;
+    const c = ev.corner;
+    const pulse = 0.5 + 0.5 * Math.sin(animTime * 14);
+
+    ctx.save();
+
+    // 1. Danger trajectory swath preview (visible during warning, fades lightly during impact)
+    const swathAlpha = ev.phase === 'warning' ? (0.14 + 0.14 * pulse) : 0.07;
+    ctx.save();
+    ctx.strokeStyle = `rgba(239, 68, 68, ${swathAlpha.toFixed(2)})`;
+    ctx.lineWidth = ev.type.radius * 1.85;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(c.p0.x, c.p0.y);
+    ctx.quadraticCurveTo(c.p1.x, c.p1.y, c.p2.x, c.p2.y);
+    ctx.stroke();
+
+    // Center dashed impact axis line
+    if (ev.phase === 'warning') {
+      ctx.strokeStyle = `rgba(254, 240, 138, ${(0.38 + 0.35 * pulse).toFixed(2)})`;
+      ctx.lineWidth = 2.4;
+      ctx.setLineDash([12, 10]);
+      ctx.beginPath();
+      ctx.moveTo(c.p0.x, c.p0.y);
+      ctx.quadraticCurveTo(c.p1.x, c.p1.y, c.p2.x, c.p2.y);
+      ctx.stroke();
+      ctx.setLineDash([]);
+    }
+    ctx.restore();
+
+    // 2. Glowing Safe Corner Shelter Beacon
+    const b = c.box;
+    const inSafe = player.x >= b.x && player.x <= b.x + b.w && player.y >= b.y && player.y <= b.y + b.h;
+    const safeRgb = inSafe ? '52, 211, 153' : '56, 189, 248';
+    ctx.fillStyle = `rgba(${safeRgb}, ${(0.11 + 0.09 * pulse).toFixed(2)})`;
+    ctx.fillRect(b.x, b.y, b.w, b.h);
+
+    ctx.strokeStyle = `rgba(${safeRgb}, ${(0.65 + 0.35 * pulse).toFixed(2)})`;
+    ctx.lineWidth = 2.2;
+    ctx.setLineDash([8, 6]);
+    ctx.strokeRect(b.x, b.y, b.w, b.h);
+    ctx.setLineDash([]);
+
+    // Crisp sci-fi corner brackets
+    const k = 16;
+    ctx.strokeStyle = inSafe ? '#6ee7b7' : '#bae6fd';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(b.x, b.y + k); ctx.lineTo(b.x, b.y); ctx.lineTo(b.x + k, b.y);
+    ctx.moveTo(b.x + b.w - k, b.y); ctx.lineTo(b.x + b.w, b.y); ctx.lineTo(b.x + b.w, b.y + k);
+    ctx.moveTo(b.x, b.y + b.h - k); ctx.lineTo(b.x, b.y + b.h); ctx.lineTo(b.x + k, b.y + b.h);
+    ctx.moveTo(b.x + b.w - k, b.y + b.h); ctx.lineTo(b.x + b.w, b.y + b.h); ctx.lineTo(b.x + b.w, b.y + b.h - k);
+    ctx.stroke();
+
+    // Label inside safe zone
+    ctx.font = '800 13px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillStyle = inSafe ? '#a7f3d0' : '#e0f2fe';
+    ctx.fillText(inSafe ? `✅ 已进入安全区 (${c.label})` : `🛡️ 撤离至【${c.label}】`, c.cx, c.cy - 4);
+    if (ev.phase === 'warning') {
+      ctx.font = '800 15px ui-monospace, SFMono-Regular, monospace';
+      ctx.fillStyle = '#fef08a';
+      ctx.fillText(`${Math.max(0, ev.timer).toFixed(1)}s`, c.cx, c.cy + 16);
+    }
+
+    // Guiding directional chevron from ship toward safe corner when player is outside
+    if (!inSafe) {
+      const ang = Math.atan2(c.cy - player.y, c.cx - player.x);
+      const gx = player.x + Math.cos(ang) * 44;
+      const gy = player.y + Math.sin(ang) * 44;
+      ctx.save();
+      ctx.translate(gx, gy);
+      ctx.rotate(ang);
+      ctx.fillStyle = `rgba(56, 189, 248, ${(0.72 + 0.28 * pulse).toFixed(2)})`;
+      ctx.beginPath();
+      ctx.moveTo(10, 0);
+      ctx.lineTo(-6, -6);
+      ctx.lineTo(-2, 0);
+      ctx.lineTo(-6, 6);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+
+    ctx.restore();
+  }
+
+  function drawColossalMeteorite() {
+    if (!megaEvent || megaEvent.phase !== 'impact') return;
+    const ev = megaEvent;
+    const mt = ev.type;
+    const R = mt.radius;
+    const velAngle = Math.atan2(ev.vy, ev.vx);
+    const tl = R * 2.55;
+
+    ctx.save();
+    ctx.translate(ev.x, ev.y);
+
+    // 1. Massive Directional Atmospheric Wake & Plasma Bow Shock (aligned to true Bezier velocity)
+    ctx.save();
+    ctx.rotate(velAngle + Math.PI); // +X points strictly BEHIND the colossal meteorite
+
+    // Outer colossal fire/plasma wake
+    const outerWake = ctx.createLinearGradient(-R * 0.4, 0, tl, 0);
+    outerWake.addColorStop(0, mt.wakeOuter[0]);
+    outerWake.addColorStop(0.45, mt.wakeOuter[1]);
+    outerWake.addColorStop(1, mt.wakeOuter[2]);
+    ctx.fillStyle = outerWake;
+    ctx.beginPath();
+    ctx.moveTo(-R * 0.25, -R * 1.12);
+    ctx.quadraticCurveTo(tl * 0.45, -R * 0.85, tl, -8);
+    ctx.lineTo(tl, 8);
+    ctx.quadraticCurveTo(tl * 0.45, R * 0.85, -R * 0.25, R * 1.12);
+    ctx.closePath();
+    ctx.fill();
+
+    // Inner incandescent wake core
+    const innerWake = ctx.createLinearGradient(-R * 0.2, 0, tl * 0.7, 0);
+    innerWake.addColorStop(0, mt.wakeInner[0]);
+    innerWake.addColorStop(0.5, mt.wakeInner[1]);
+    innerWake.addColorStop(1, mt.wakeInner[2]);
+    ctx.fillStyle = innerWake;
+    ctx.beginPath();
+    ctx.moveTo(-R * 0.2, -R * 0.66);
+    ctx.quadraticCurveTo(tl * 0.35, -R * 0.42, tl * 0.72, -3);
+    ctx.lineTo(tl * 0.72, 3);
+    ctx.quadraticCurveTo(tl * 0.35, R * 0.42, -R * 0.2, R * 0.66);
+    ctx.closePath();
+    ctx.fill();
+
+    // Leading-edge compressed plasma bow shock (-X is front)
+    const bow = ctx.createRadialGradient(-R * 0.68, 0, R * 0.12, -R * 0.42, 0, R * 1.48);
+    bow.addColorStop(0, mt.shockCol[0]);
+    bow.addColorStop(0.45, mt.shockCol[1]);
+    bow.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = bow;
+    ctx.beginPath();
+    ctx.arc(-R * 0.42, 0, R * 1.48, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Mach shockwave crescent arcs at front rim
+    ctx.strokeStyle = mt.shockCol[0];
+    ctx.lineWidth = 3.2;
+    ctx.beginPath();
+    ctx.arc(-R * 0.12, 0, R * 1.08, Math.PI * 0.68, Math.PI * 1.32);
+    ctx.stroke();
+
+    ctx.restore(); // end velocity alignment
+
+    // 2. Orbiting Debris Shards trapped in gravity well
+    for (const sh of ev.geo.orbitShards) {
+      const sx = Math.cos(sh.ang) * sh.dist;
+      const sy = Math.sin(sh.ang) * sh.dist;
+      ctx.fillStyle = mt.rockStops[1];
+      ctx.strokeStyle = mt.rimStroke;
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.arc(sx, sy, sh.r, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+    }
+
+    // 3. Rotating Sculpted Colossal Body (24-vertex crust, unified upper-left key light + deep terminator shadow)
+    ctx.save();
+    ctx.rotate(ev.rot);
+    ctx.beginPath();
+    ev.geo.pts.forEach((pt, idx) => idx === 0 ? ctx.moveTo(pt.x, pt.y) : ctx.lineTo(pt.x, pt.y));
+    ctx.closePath();
+
+    // Counter-rotated directional light gradient so upper-left is ALWAYS lit!
+    const lx = Math.cos(-ev.rot - Math.PI * 0.75) * R;
+    const ly = Math.sin(-ev.rot - Math.PI * 0.75) * R;
+    const bodyGrad = ctx.createLinearGradient(lx, ly, -lx, -ly);
+    bodyGrad.addColorStop(0, mt.rockStops[0]);
+    bodyGrad.addColorStop(0.48, mt.rockStops[1]);
+    bodyGrad.addColorStop(1, mt.rockStops[2]);
+    ctx.fillStyle = bodyGrad;
+    ctx.fill();
+
+    ctx.save();
+    ctx.clip();
+
+    // Archetype-specific surface micro-detail
+    if (mt.id === 'iron_core') {
+      // Metallic Widmanstatten crystalline specular bands
+      ctx.strokeStyle = 'rgba(248, 250, 252, 0.14)';
+      ctx.lineWidth = 3;
+      for (let b = -4; b <= 4; b++) {
+        ctx.beginPath();
+        ctx.moveTo(-R, b * 24 - 30);
+        ctx.lineTo(R, b * 24 + 55);
+        ctx.stroke();
+      }
+    } else if (mt.id === 'cryo' || mt.id === 'void_crystal') {
+      // Prismatic crystalline internal facets & crystal spires
+      for (const cr of ev.geo.crystals) {
+        ctx.save();
+        ctx.translate(cr.x, cr.y);
+        ctx.rotate(cr.ang);
+        ctx.fillStyle = mt.id === 'cryo' ? 'rgba(224, 242, 254, 0.34)' : 'rgba(232, 121, 249, 0.36)';
+        ctx.beginPath();
+        ctx.moveTo(cr.len, 0);
+        ctx.lineTo(0, -cr.w);
+        ctx.lineTo(-cr.len * 0.35, 0);
+        ctx.lineTo(0, cr.w);
+        ctx.closePath();
+        ctx.fill();
+        ctx.strokeStyle = mt.veinInner;
+        ctx.lineWidth = 1.2;
+        ctx.stroke();
+        ctx.restore();
+      }
+    }
+
+    // Deep crescent self-shadow on opposite side from upper-left key light
+    const shGrad = ctx.createRadialGradient(-lx * 0.65, -ly * 0.65, R * 0.15, -lx * 0.35, -ly * 0.35, R * 1.35);
+    shGrad.addColorStop(0, 'rgba(2, 6, 18, 0.78)');
+    shGrad.addColorStop(0.55, 'rgba(2, 6, 18, 0.28)');
+    shGrad.addColorStop(1, 'rgba(2, 6, 18, 0)');
+    ctx.fillStyle = shGrad;
+    ctx.fillRect(-R * 1.3, -R * 1.3, R * 2.6, R * 2.6);
+
+    // 9 Multi-scale Impact Craters with internal cast shadows & lit catch-lights
+    for (const cr of ev.geo.craters) {
+      ctx.fillStyle = 'rgba(2, 6, 16, 0.52)';
+      ctx.beginPath();
+      ctx.arc(cr.x, cr.y, cr.r, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(2, 6, 16, 0.85)';
+      ctx.lineWidth = Math.max(1.8, cr.r * 0.24);
+      ctx.beginPath();
+      ctx.arc(cr.x + 1.2, cr.y + 1.2, cr.r * 0.85, Math.PI * 0.85, Math.PI * 1.75);
+      ctx.stroke();
+      ctx.strokeStyle = mt.rimStroke;
+      ctx.globalAlpha = 0.55;
+      ctx.lineWidth = 1.3;
+      ctx.beginPath();
+      ctx.arc(cr.x, cr.y, cr.r, -Math.PI * 0.1, Math.PI * 0.65);
+      ctx.stroke();
+      ctx.globalAlpha = 1;
+    }
+
+    // Branching Glowing Magma / Ion / Molten Slag / Void-Energy Fissures
+    const pulse = 0.72 + 0.28 * Math.sin(animTime * 9);
+    for (const chain of ev.geo.veins) {
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.strokeStyle = mt.veinOuter;
+      ctx.globalAlpha = 0.85 * pulse;
+      ctx.lineWidth = mt.id === 'magma' ? 6.5 : 4.8;
+      ctx.beginPath();
+      chain.forEach((p, idx) => idx === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y));
+      ctx.stroke();
+
+      ctx.strokeStyle = mt.veinInner;
+      ctx.globalAlpha = 0.92;
+      ctx.lineWidth = mt.id === 'magma' ? 2.4 : 1.8;
+      ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
+
+    ctx.restore(); // end clip
+
+    // Crisp outer fiery / specular silhouette stroke
+    ctx.strokeStyle = mt.rimStroke;
+    ctx.lineWidth = 2.6;
+    ctx.stroke();
+
+    // Central incandescent core bloom
+    const core = ctx.createRadialGradient(0, 0, 2, 0, 0, R * 0.34);
+    core.addColorStop(0, mt.veinInner);
+    core.addColorStop(0.5, mt.veinOuter);
+    core.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.globalAlpha = 0.52 * pulse;
+    ctx.fillStyle = core;
+    ctx.beginPath();
+    ctx.arc(0, 0, R * 0.34, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.globalAlpha = 1;
+
+    ctx.restore(); // end rot
+    ctx.restore();
+  }
+
   function draw() {
     ctx.save();
     if (screenShake > 0.2) {
@@ -2143,9 +2840,11 @@
     drawRingedPlanet(p1, p2, t);
     drawStarsAndBgDebris(p2);
     drawFlightBounds(p1, p2, t);
+    drawMegaWarningOverlay();
     drawEdgeWarnings();
     drawShieldPickups();
     drawObstacles(p2);
+    drawColossalMeteorite();
     drawPlayer(p2);
     drawParticlesAndFX();
     drawVignette(p2);
@@ -2177,6 +2876,12 @@
     } else if (e.code === 'ArrowDown' || e.code === 'KeyS') {
       e.preventDefault();
       setDive(true);
+    } else if (e.code === 'ArrowLeft' || e.code === 'KeyA') {
+      e.preventDefault();
+      keys.left = true;
+    } else if (e.code === 'ArrowRight' || e.code === 'KeyD') {
+      e.preventDefault();
+      keys.right = true;
     } else if (e.code === 'KeyP' || e.code === 'Escape') {
       if (state === 'playing' || state === 'paused') togglePause();
     } else if (e.code === 'KeyM') {
@@ -2188,26 +2893,46 @@
       setThrust(false);
     } else if (e.code === 'ArrowDown' || e.code === 'KeyS') {
       setDive(false);
+    } else if (e.code === 'ArrowLeft' || e.code === 'KeyA') {
+      keys.left = false;
+    } else if (e.code === 'ArrowRight' || e.code === 'KeyD') {
+      keys.right = false;
     }
   });
 
-  // Canvas pointer & touch controls (hold to thrust upward, swipe down to dive)
+  // Canvas pointer & touch controls (hold to thrust upward, swipe down to dive, drag left/right to steer X)
+  let touchStartX = null;
   let touchStartY = null;
   canvas.addEventListener('pointerdown', (e) => {
     e.preventDefault();
+    touchStartX = e.clientX;
     touchStartY = e.clientY;
     setThrust(true);
   });
   canvas.addEventListener('pointermove', (e) => {
-    if (touchStartY !== null && e.clientY - touchStartY > 36) {
-      setThrust(false);
-      setDive(true);
+    if (touchStartY !== null) {
+      if (e.clientY - touchStartY > 36) {
+        setThrust(false);
+        setDive(true);
+      } else if (touchStartY - e.clientY > 18) {
+        setDive(false);
+        setThrust(true);
+      }
+    }
+    if (touchStartX !== null) {
+      const dxPtr = e.clientX - touchStartX;
+      if (dxPtr < -18) { keys.left = true; keys.right = false; }
+      else if (dxPtr > 18) { keys.right = true; keys.left = false; }
+      else { keys.left = false; keys.right = false; }
     }
   });
   window.addEventListener('pointerup', () => {
+    touchStartX = null;
     touchStartY = null;
     if (keys.thrust && !btnJump.classList.contains('pressed')) setThrust(false);
     if (keys.dive && !btnDuck.classList.contains('pressed')) setDive(false);
+    if (keys.left && !btnLeft.classList.contains('pressed')) keys.left = false;
+    if (keys.right && !btnRight.classList.contains('pressed')) keys.right = false;
   });
 
   // Dedicated mobile buttons
@@ -2220,6 +2945,16 @@
   btnDuck.addEventListener('pointerup', () => { btnDuck.classList.remove('pressed'); setDive(false); });
   btnDuck.addEventListener('pointerleave', () => { btnDuck.classList.remove('pressed'); setDive(false); });
   btnDuck.addEventListener('pointercancel', () => { btnDuck.classList.remove('pressed'); setDive(false); });
+
+  btnLeft.addEventListener('pointerdown', (e) => { e.preventDefault(); btnLeft.classList.add('pressed'); keys.left = true; });
+  btnLeft.addEventListener('pointerup', () => { btnLeft.classList.remove('pressed'); keys.left = false; });
+  btnLeft.addEventListener('pointerleave', () => { btnLeft.classList.remove('pressed'); keys.left = false; });
+  btnLeft.addEventListener('pointercancel', () => { btnLeft.classList.remove('pressed'); keys.left = false; });
+
+  btnRight.addEventListener('pointerdown', (e) => { e.preventDefault(); btnRight.classList.add('pressed'); keys.right = true; });
+  btnRight.addEventListener('pointerup', () => { btnRight.classList.remove('pressed'); keys.right = false; });
+  btnRight.addEventListener('pointerleave', () => { btnRight.classList.remove('pressed'); keys.right = false; });
+  btnRight.addEventListener('pointercancel', () => { btnRight.classList.remove('pressed'); keys.right = false; });
 
   startBtn.addEventListener('click', () => {
     if (state === 'paused') togglePause();
@@ -2239,6 +2974,8 @@
     if (document.hidden) {
       keys.thrust = false;
       keys.dive = false;
+      keys.left = false;
+      keys.right = false;
       if (state === 'playing') togglePause();
     }
   });
