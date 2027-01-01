@@ -355,7 +355,7 @@
       <div class="overlay" id="overlay">
         <div class="overlay-card">
           <h2 id="ovTitle">🚀 星际疾驰 · 自由深空</h2>
-          <p id="ovDesc">按住 <strong>空格 / ↑ / W</strong> 持续爬升，<strong>↓ / S</strong> 加速俯冲，<strong>← → / A D</strong> 左右机动。<br/>躲避多材质小行星碎片与带火下坠陨石（火尾仅持续灼烧不秒杀）；每过 <strong>500 分</strong>将迎来<strong>四种超巨型陨石撞击</strong>，需随机应变速撤至屏幕四角中的安全区！</p>
+          <p id="ovDesc">按住 <strong>空格 / ↑ / W</strong> 持续爬升，<strong>↓ / S</strong> 加速俯冲，<strong>← → / A D</strong> 左右机动。<br/>躲避多材质小行星碎片与带火下坠陨石（火尾仅持续灼烧不秒杀）；每过 <strong>500 分</strong>将迎来<strong>四种超巨型陨石撞击</strong>，<strong>护盾无法抵挡巨陨</strong>，需随机应变速撤至屏幕四角中的安全区！</p>
           <button class="start-btn" id="startBtn" type="button">按 空格 / 点击起飞</button>
         </div>
       </div>
@@ -909,7 +909,7 @@
       newRecord = true;
     }
     updateHUD();
-    const titleBase = reason === 'burn' ? '🔥 舰体过热熔毁' : '💥 舰体撞毁';
+    const titleBase = reason === 'burn' ? '🔥 舰体过热熔毁' : (reason === 'mega_shield' ? '☄️ 巨陨贯穿护盾' : (reason === 'mega' ? '☄️ 惨遭巨陨撞毁' : '💥 舰体撞毁'));
     ovTitle.textContent = newRecord ? '🏆 刷新星际纪录！' : titleBase;
     ovDesc.innerHTML = `本局得分：<strong style="color:#fde68a;font-size:16px;">${score}</strong> 分　|　历史最高：<strong>${hiScore}</strong> 分<br/>按 <strong>空格</strong> 或点击按钮 0 延迟再来一局！`;
     startBtn.textContent = '再来一局 🚀';
@@ -1609,36 +1609,27 @@
           });
         }
 
-        // Collision check against giant rock core + scorching wake
-        if (player.invuln <= 0) {
-          const distMega = Math.hypot(player.x - ev.x, player.y - ev.y);
-          const megaHitR = ev.type.radius * 0.88;
-          if (distMega < megaHitR + shipHitR) {
-            if (player.shield) {
-              player.shield = false;
-              player.invuln = 1.15;
-              screenShake = 13;
-              SFX.shieldBreak();
-              spawnShockwave(player.x, player.y, '#38bdf8', 70, 0.38);
-              spawnFloat(player.x, player.y - 34, '🛡️ 护盾抵挡巨陨冲击！', '#7dd3fc');
-              // Push ship gently toward safe corner
-              player.vx += Math.sign(ev.corner.cx - player.x) * 260;
-              player.vy += Math.sign(ev.corner.cy - player.y) * 220;
-              updateHUD();
-            } else {
-              gameOver('impact');
-              return;
-            }
-          } else {
-            // Blazing colossal plasma wake behind the giant meteorite (burns hull rapidly if grazed!)
-            const wakeStartX = ev.x + bx * (ev.type.radius * 0.65);
-            const wakeStartY = ev.y + by * (ev.type.radius * 0.65);
-            const wakeEndX = ev.x + bx * (ev.type.radius * 2.4);
-            const wakeEndY = ev.y + by * (ev.type.radius * 2.4);
-            const dWake = pointToSegDist(player.x, player.y, wakeStartX, wakeStartY, wakeEndX, wakeEndY);
-            if (dWake < ev.type.radius * 0.68) {
-              burnedThisFrame = true;
-            }
+        // Collision check against giant rock core (UNBLOCKABLE — pierces shield & invuln!) + scorching wake
+        const distMega = Math.hypot(player.x - ev.x, player.y - ev.y);
+        const megaHitR = ev.type.radius * 0.88;
+        if (distMega < megaHitR + shipHitR) {
+          const hadShield = player.shield;
+          if (hadShield) {
+            player.shield = false;
+            spawnBurst(player.x, player.y, '#7dd3fc', 20, 260, 'spark');
+            spawnShockwave(player.x, player.y, '#38bdf8', 68, 0.35);
+          }
+          gameOver(hadShield ? 'mega_shield' : 'mega');
+          return;
+        } else if (player.invuln <= 0) {
+          // Blazing colossal plasma wake behind the giant meteorite (burns hull rapidly if grazed!)
+          const wakeStartX = ev.x + bx * (ev.type.radius * 0.65);
+          const wakeStartY = ev.y + by * (ev.type.radius * 0.65);
+          const wakeEndX = ev.x + bx * (ev.type.radius * 2.4);
+          const wakeEndY = ev.y + by * (ev.type.radius * 2.4);
+          const dWake = pointToSegDist(player.x, player.y, wakeStartX, wakeStartY, wakeEndX, wakeEndY);
+          if (dWake < ev.type.radius * 0.68) {
+            burnedThisFrame = true;
           }
         }
 
