@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>星际疾驰 Star Dash HD — 自由深空飞行与陨石躲避</title>
-  <meta name="description" content="高精度光影纯太空自由飞行躲避游戏：无地面束缚，自由穿梭全屏四向，躲避多材质小行星碎片、全方向带火下坠陨石，以及每过千余分降临的四种超巨型陨石撞击危机。" />
+  <meta name="description" content="高精度光影纯太空自由飞行躲避游戏：无地面束缚，自由穿梭全屏四向，躲避多材质小行星碎片、全方向带火下坠陨石，以及每过 500 分降临的四种超巨型陨石撞击危机。" />
   <style>
     :root {
       --bg: #040710;
@@ -355,7 +355,7 @@
       <div class="overlay" id="overlay">
         <div class="overlay-card">
           <h2 id="ovTitle">🚀 星际疾驰 · 自由深空</h2>
-          <p id="ovDesc">按住 <strong>空格 / ↑ / W</strong> 持续爬升，<strong>↓ / S</strong> 加速俯冲，<strong>← → / A D</strong> 左右机动。<br/>躲避多材质小行星碎片与带火下坠陨石（火尾仅持续灼烧不秒杀）；每过 <strong>1000 余分</strong>将迎来<strong>四种超巨型陨石撞击</strong>，需随机应变速撤至屏幕四角中的安全区！</p>
+          <p id="ovDesc">按住 <strong>空格 / ↑ / W</strong> 持续爬升，<strong>↓ / S</strong> 加速俯冲，<strong>← → / A D</strong> 左右机动。<br/>躲避多材质小行星碎片与带火下坠陨石（火尾仅持续灼烧不秒杀）；每过 <strong>500 分</strong>将迎来<strong>四种超巨型陨石撞击</strong>，需随机应变速撤至屏幕四角中的安全区！</p>
           <button class="start-btn" id="startBtn" type="button">按 空格 / 点击起飞</button>
         </div>
       </div>
@@ -375,7 +375,7 @@
         <span><kbd>←</kbd><kbd>→</kbd> / <kbd>A</kbd><kbd>D</kbd> 左右机动（躲避巨陨四角）</span>
         <span><kbd>P</kbd> 暂停 · <kbd>M</kbd> 静音</span>
       </div>
-      <span id="zoneLabel">当前空域：深空暗夜</span>
+      <span id="zoneLabel">当前空域：深空暗夜 · 下波巨陨：500 分</span>
     </div>
   </div>
 
@@ -670,7 +670,7 @@
   let shieldSpawnTimer = 11.5;
 
   // ==================== 4-CORNER COLOSSAL METEORITE IMPACT SYSTEM ====================
-  // Triggers every ~1050-1380 pts: player must adapt and fly into the randomly designated safe corner!
+  // Triggers every 500 pts (500, 1000, 1500...): player must adapt and fly into the randomly designated safe corner!
   const SAFE_CORNERS = {
     TL: {
       id: 'TL', label: '左上角',
@@ -764,7 +764,8 @@
   };
   const MEGA_TYPE_KEYS = ['magma', 'cryo', 'iron_core', 'void_crystal'];
 
-  let nextMegaScore = 1050 + Math.floor(Math.random() * 330);
+  const MEGA_INTERVAL = 500;
+  let nextMegaScore = MEGA_INTERVAL;
   let lastMegaCorner = null;
   let megaTypeBag = [];
   let megaEvent = null; // null | { phase: 'warning'|'impact'|'cooldown', timer, maxTimer, corner, type, x, y, vx, vy, rot, rotSpd, geo, orbitShards, alarmBeeped }
@@ -832,7 +833,7 @@
     meteorSpawnTimer = 2.0;
     shieldSpawnTimer = 11.5;
 
-    nextMegaScore = 1050 + Math.floor(Math.random() * 330);
+    nextMegaScore = MEGA_INTERVAL;
     lastMegaCorner = null;
     megaTypeBag = [];
     megaEvent = null;
@@ -925,7 +926,7 @@
     hullBarFill.style.width = hpPct + '%';
     hullPill.classList.toggle('burning', player.burning || hpPct < 45);
     const activePal = PALETTES[Math.floor(score / 500) % PALETTES.length];
-    zoneLabel.textContent = `当前空域：${activePal.name}`;
+    zoneLabel.textContent = `当前空域：${activePal.name} · 下波巨陨：${nextMegaScore} 分`;
   }
 
   function spawnBurst(x, y, color, count, maxSpd, kind = 'spark') {
@@ -1415,7 +1416,7 @@
       });
     }
 
-    // Trigger Colossal 4-Corner Meteorite Impact every ~1050-1380 pts
+    // Trigger Colossal 4-Corner Meteorite Impact every 500 pts
     if (!megaEvent && score >= nextMegaScore) {
       triggerMegaMeteorEvent();
     }
@@ -1648,9 +1649,10 @@
           megaBanner.classList.remove('on');
           SFX.megaSurvive();
           distance += 150 / 0.024; // +150 bonus score
+          score = Math.floor(distance * 0.024);
           milestoneFlash = 0.9;
           spawnFloat(player.x, Math.max(48, player.y - 32), '🏆 巨陨撞击生还 +150!', '#34d399');
-          nextMegaScore = score + 150 + 1050 + Math.floor(Math.random() * 330);
+          nextMegaScore = (Math.floor(score / MEGA_INTERVAL) + 1) * MEGA_INTERVAL;
           updateHUD();
         }
       } else if (ev.phase === 'cooldown') {
