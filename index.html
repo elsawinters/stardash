@@ -786,51 +786,6 @@
       border-color: #6ee7b7 !important;
       color: #ecfdf5 !important;
     }
-    .diff-row {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      margin: 0 auto 14px;
-      padding: 5px 8px;
-      border-radius: 999px;
-      background: rgba(15, 23, 42, 0.72);
-      border: 1px solid rgba(148, 163, 184, 0.25);
-    }
-    .diff-label {
-      font-size: 12px;
-      color: #94a3b8;
-      padding: 0 4px 0 6px;
-      font-weight: 600;
-    }
-    .diff-btn {
-      appearance: none;
-      border: 1px solid rgba(148, 163, 184, 0.3);
-      background: rgba(30, 41, 59, 0.65);
-      color: #cbd5e1;
-      font-size: 12.5px;
-      font-weight: 700;
-      padding: 5px 14px;
-      border-radius: 999px;
-      cursor: pointer;
-      transition: all 0.16s ease;
-    }
-    .diff-btn:hover {
-      border-color: rgba(148, 163, 184, 0.7);
-      color: #f8fafc;
-    }
-    .diff-btn.active {
-      background: linear-gradient(135deg, #0284c7, #2563eb);
-      border-color: #7dd3fc;
-      color: #ffffff;
-      box-shadow: 0 0 12px rgba(56, 189, 248, 0.4);
-    }
-    .diff-btn.hard.active {
-      background: linear-gradient(135deg, #dc2626, #ea580c);
-      border-color: #fca5a5;
-      color: #ffffff;
-      box-shadow: 0 0 14px rgba(239, 68, 68, 0.48);
-    }
     .hidden-btn { display: none !important; }
     .lb-foot {
       margin-top: 12px;
@@ -933,11 +888,6 @@
         <div class="overlay-card">
           <h2 id="ovTitle">🚀 星际疾驰 · 自由深空</h2>
           <p id="ovDesc">按住 <strong>空格 / ↑ / W</strong> 推进爬升，松手重力加速下坠，<strong>↓ / S</strong> 俯冲，<strong>← → / A D</strong> 左右机动。<br/>每 <strong>300 分</strong>随机切换<strong>21 种写实天文风深空天体</strong>（行星/恒星/星云/星系/彗星）及独特宇宙环境威胁；<strong>1000 分</strong>后将有<strong>无视护盾的超巨型陨石</strong>随机直线掠过！</p>
-          <div class="diff-row" id="diffRow" role="group" aria-label="游戏难度选择">
-            <span class="diff-label">难度</span>
-            <button class="diff-btn active" id="diffNormalBtn" type="button">普通</button>
-            <button class="diff-btn hard" id="diffHardBtn" type="button" title="拆除下方防卫线（坠落即坠机）且无小陨石预警（大陨石预警保留）">🔥 困难</button>
-          </div>
           <div class="overlay-actions">
             <button class="start-btn" id="startBtn" type="button">按 空格 / 点击起飞</button>
             <button class="sec-btn endless-btn hidden-btn" id="ovEndlessBtn" type="button">∞ 无尽冲榜模式</button>
@@ -1054,9 +1004,6 @@
   const revengeBtn = document.getElementById('revengeBtn');
   const ovEndlessBtn = document.getElementById('ovEndlessBtn');
   const ovRevengeBtn = document.getElementById('ovRevengeBtn');
-  const diffRow = document.getElementById('diffRow');
-  const diffNormalBtn = document.getElementById('diffNormalBtn');
-  const diffHardBtn = document.getElementById('diffHardBtn');
   const resetAcctBtn = document.getElementById('resetAcctBtn');
   const lbConfirmBox = document.getElementById('lbConfirmBox');
   const confirmResetBtn = document.getElementById('confirmResetBtn');
@@ -1138,7 +1085,6 @@
 
   // Storage (isolated from Starwreck)
   const LS_HI = 'stardash_hi_v1';
-  const LS_DIFF = 'stardash_diff_v1';
   const LS_CLEARED = 'stardash_cleared_v1';
   const CLEAR_SCORE = 9999;
   const LS_MUTE = 'stardash_muted_v1';
@@ -1391,13 +1337,16 @@
     const osc = ac.createOscillator();
     const gain = ac.createGain();
     osc.type = type;
-    osc.frequency.setValueAtTime(freqStart, now);
+    osc.frequency.setValueAtTime(Math.max(40, freqStart), now);
     osc.frequency.exponentialRampToValueAtTime(Math.max(40, freqEnd), now + dur);
     gain.gain.setValueAtTime(0.001, now);
     gain.gain.linearRampToValueAtTime(vol, now + 0.012);
     gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
     osc.connect(gain);
     gain.connect(ac.destination);
+    osc.onended = () => {
+      try { osc.disconnect(); gain.disconnect(); } catch (_) {}
+    };
     osc.start(now);
     osc.stop(now + dur + 0.02);
   }
@@ -1458,8 +1407,8 @@
     },
     // ===== 1. 行星与卫星系统 (6) =====
     {
-      id: 'gas_giant', category: '行星与卫星', icon: '♃', name: '气态巨行星', shortHint: '风暴剪切·横向侧风',
-      bannerMsg: '♃ 掠过气态巨行星 · 上下交替横向风切变！',
+      id: 'gas_giant', category: '行星与卫星', icon: '♃', name: '气态巨行星', shortHint: '带状急流·强横向切变',
+      bannerMsg: '♃ 掠过气态巨行星 · 上下反向强急流风切变！',
       pillBorder: 'rgba(232, 162, 109, 0.58)', pillColor: '#ffd7b0',
       isLight: false,
       top: [10, 12, 24], mid: [24, 19, 32], bot: [14, 10, 18],
@@ -1469,8 +1418,8 @@
       hazardType: 'gas_giant', bodyType: 'gas_giant'
     },
     {
-      id: 'ringed_planet', category: '行星与卫星', icon: '♄', name: '光环行星', shortHint: '碎冰环雨·微陨石密集',
-      bannerMsg: '♄ 进入光环散逸区 · 碎冰环雨与微流星加密！',
+      id: 'ringed_planet', category: '行星与卫星', icon: '♄', name: '光环行星', shortHint: '冰晶环面·斜向快流',
+      bannerMsg: '♄ 穿越行星冰环平面 · 高速斜向冰晶碎块来袭！',
       pillBorder: 'rgba(217, 194, 138, 0.58)', pillColor: '#f5e6bd',
       isLight: false,
       top: [9, 11, 22], mid: [20, 22, 34], bot: [12, 11, 18],
@@ -1480,8 +1429,8 @@
       hazardType: 'ringed_planet', bodyType: 'ringed_planet'
     },
     {
-      id: 'lava_world', category: '行星与卫星', icon: '🌋', name: '熔岩火山行星', shortHint: '热羽流抬升·局部高温',
-      bannerMsg: '🌋 靠近熔岩火山行星 · 避开上升热羽流！',
+      id: 'lava_world', category: '行星与卫星', icon: '🌋', name: '熔岩火山行星', shortHint: '火山热羽流·强升力高温',
+      bannerMsg: '🌋 掠过熔岩火山行星 · 避开底部喷发的高温上升热羽流！',
       pillBorder: 'rgba(255, 106, 61, 0.62)', pillColor: '#ffc2ad',
       isLight: false,
       top: [14, 7, 12], mid: [28, 11, 12], bot: [20, 6, 8],
@@ -1491,8 +1440,8 @@
       hazardType: 'lava_world', bodyType: 'lava_world'
     },
     {
-      id: 'ice_world', category: '行星与卫星', icon: '❄️', name: '冰封海洋行星', shortHint: '极寒薄雾·推进略沉',
-      bannerMsg: '❄️ 掠过冰封海洋行星 · 低温阻尼增大，提前微操！',
+      id: 'ice_world', category: '行星与卫星', icon: '❄️', name: '冰封海洋行星', shortHint: '极寒结霜·低阻惯性漂移',
+      bannerMsg: '❄️ 掠过冰封海洋行星 · 推进器结霜，进入低阻惯性漂移！',
       pillBorder: 'rgba(124, 200, 255, 0.58)', pillColor: '#d0eeff',
       isLight: false,
       top: [6, 14, 28], mid: [14, 28, 48], bot: [8, 18, 34],
@@ -1502,8 +1451,8 @@
       hazardType: 'ice_world', bodyType: 'ice_world'
     },
     {
-      id: 'binary_moons', category: '行星与卫星', icon: '☽', name: '双卫星行星', shortHint: '潮汐引力波·节律起伏',
-      bannerMsg: '☽ 进入双卫星潮汐共振区 · 顺应引力波起伏！',
+      id: 'binary_moons', category: '行星与卫星', icon: '☽', name: '双卫星行星', shortHint: '双月潮汐·重力周期轻重',
+      bannerMsg: '☽ 进入双卫星潮汐共振区 · 重力周期性变轻与加重！',
       pillBorder: 'rgba(158, 174, 232, 0.58)', pillColor: '#d8e0ff',
       isLight: false,
       top: [8, 10, 24], mid: [18, 20, 40], bot: [10, 12, 26],
@@ -1513,8 +1462,8 @@
       hazardType: 'binary_moons', bodyType: 'binary_moons'
     },
     {
-      id: 'roche_world', category: '行星与卫星', icon: '🪨', name: '洛希破碎行星', shortHint: '洛希碎石带·高密残骸',
-      bannerMsg: '🪨 进入洛希极限瓦解带 · 碎石流高度密集！',
+      id: 'roche_world', category: '行星与卫星', icon: '🪨', name: '洛希破碎行星', shortHint: '洛希潮汐·巨岩中途解体',
+      bannerMsg: '🪨 进入洛希极限瓦解带 · 巨型陨岩受潮汐力中途裂解！',
       pillBorder: 'rgba(210, 158, 116, 0.58)', pillColor: '#f2d4ba',
       isLight: false,
       top: [12, 10, 18], mid: [24, 18, 24], bot: [14, 10, 14],
@@ -1525,8 +1474,8 @@
     },
     // ===== 2. 恒星与演化末期天体 (5) =====
     {
-      id: 'solar', category: '恒星与致密天体', icon: '☀️', name: '红巨星近轨', shortHint: '高热辐射·穿冷云隔热',
-      bannerMsg: '☀️ 靠近红巨星光球层 · 穿越❄️冷却云或持护盾隔热！',
+      id: 'solar', category: '恒星与致密天体', icon: '☀️', name: '红巨星近轨', shortHint: '日冕灼热·穿冷云接力',
+      bannerMsg: '☀️ 掠过红巨星日冕层 · 持续高温，穿越❄️冷却云隔热降温！',
       pillBorder: 'rgba(255, 138, 66, 0.62)', pillColor: '#ffd4a3',
       isLight: false,
       top: [14, 5, 8], mid: [42, 14, 12], bot: [78, 24, 14],
@@ -1536,8 +1485,8 @@
       hazardType: 'solar', bodyType: 'solar'
     },
     {
-      id: 'binary_stars', category: '恒星与致密天体', icon: '♊', name: '密近双星', shortHint: '双星交替潮汐·微弱热浪',
-      bannerMsg: '♊ 进入密近双星系统 · 蓝橙双星引力交替拉扯！',
+      id: 'binary_stars', category: '恒星与致密天体', icon: '♊', name: '密近双星', shortHint: '双核旋转引力·陨石偏折',
+      bannerMsg: '♊ 进入密近双星系统 · 旋转双核引力拉扯并偏折陨石！',
       pillBorder: 'rgba(130, 190, 255, 0.58)', pillColor: '#dceeff',
       isLight: false,
       top: [6, 10, 24], mid: [18, 20, 42], bot: [42, 22, 34],
@@ -1547,8 +1496,8 @@
       hazardType: 'binary_stars', bodyType: 'binary_stars'
     },
     {
-      id: 'pulsar', category: '恒星与致密天体', icon: '✦', name: '脉冲星', shortHint: '相对论喷流·周期扫射',
-      bannerMsg: '✦ 脉冲星磁极喷流周期扫射 · 留意青蓝预警线！',
+      id: 'pulsar', category: '恒星与致密天体', icon: '✦', name: '脉冲星', shortHint: '磁极双束·灯塔扫射',
+      bannerMsg: '✦ 脉冲星磁极双束周期扫射 · 留意虚线预警提前避让！',
       pillBorder: 'rgba(84, 232, 255, 0.62)', pillColor: '#ccfaff',
       isLight: false,
       top: [3, 8, 18], mid: [6, 18, 36], bot: [12, 34, 62],
@@ -1558,8 +1507,8 @@
       hazardType: 'pulsar', bodyType: 'pulsar'
     },
     {
-      id: 'white_dwarf', category: '恒星与致密天体', icon: '⚪', name: '白矮星', shortHint: '高密强引力·极紫外闪耀',
-      bannerMsg: '⚪ 靠近白矮星 · 重力加重并伴随极紫外闪耀脉冲！',
+      id: 'white_dwarf', category: '恒星与致密天体', icon: '⚪', name: '白矮星', shortHint: '超高密强重力·极紫外光柱',
+      bannerMsg: '⚪ 靠近白矮星 · 强重力下沉，躲避预警的极紫外辐射柱！',
       pillBorder: 'rgba(198, 224, 255, 0.62)', pillColor: '#f2f7ff',
       isLight: false,
       top: [5, 7, 16], mid: [12, 18, 34], bot: [24, 38, 66],
@@ -1569,8 +1518,8 @@
       hazardType: 'white_dwarf', bodyType: 'white_dwarf'
     },
     {
-      id: 'black_hole', category: '恒星与致密天体', icon: '🕳️', name: '黑洞与吸积盘', shortHint: '事件视界·强引力拉扯',
-      bannerMsg: '🕳️ 进入黑洞引力井 · 启动四向机动抵抗拉扯！',
+      id: 'black_hole', category: '恒星与致密天体', icon: '🕳️', name: '黑洞与吸积盘', shortHint: '强引力井·陨石透镜偏折',
+      bannerMsg: '🕳️ 进入黑洞引力井 · 强引力拉扯飞船并弯曲来袭陨石！',
       pillBorder: 'rgba(255, 166, 92, 0.6)', pillColor: '#ffe0c2',
       isLight: false,
       top: [3, 2, 7], mid: [11, 7, 20], bot: [26, 12, 28],
@@ -1581,8 +1530,8 @@
     },
     // ===== 3. 星云与星团 (5) =====
     {
-      id: 'nebula', category: '星云与星团', icon: '🌫️', name: '发射星云', shortHint: '电离气云·低能见度',
-      bannerMsg: '🌫️ 进入发射星云 · 浓厚电离云雾遮蔽远距视线！',
+      id: 'nebula', category: '星云与星团', icon: '🌫️', name: '发射星云', shortHint: '飘移电离云·局部遮蔽',
+      bannerMsg: '🌫️ 进入发射星云 · 飘移的厚重电离云团遮蔽局部视线！',
       pillBorder: 'rgba(255, 110, 178, 0.58)', pillColor: '#ff9ec8',
       isLight: false,
       top: [18, 6, 28], mid: [54, 18, 52], bot: [14, 34, 58],
@@ -1592,8 +1541,8 @@
       hazardType: 'nebula', bodyType: 'nebula'
     },
     {
-      id: 'planetary_nebula', category: '星云与星团', icon: '🫧', name: '行星状星云', shortHint: '电离气壳·膨胀推力波',
-      bannerMsg: '🫧 穿越行星状星云 · 膨胀电离气壳产生径向推力！',
+      id: 'planetary_nebula', category: '星云与星团', icon: '🫧', name: '行星状星云', shortHint: '膨胀电离气壳·径向扩散',
+      bannerMsg: '🫧 穿越行星状星云 · 周期性膨胀气壳向外推开飞船与陨石！',
       pillBorder: 'rgba(72, 232, 224, 0.58)', pillColor: '#8df7f0',
       isLight: false,
       top: [6, 14, 28], mid: [14, 36, 56], bot: [26, 16, 38],
@@ -1603,8 +1552,8 @@
       hazardType: 'planetary_nebula', bodyType: 'planetary_nebula'
     },
     {
-      id: 'supernova_remnant', category: '星云与星团', icon: '💥', name: '超新星遗迹', shortHint: '膨胀冲击波·高速余烬',
-      bannerMsg: '💥 进入超新星遗迹 · 注意周期性电离冲击波！',
+      id: 'supernova_remnant', category: '星云与星团', icon: '💥', name: '超新星遗迹', shortHint: '超新星激波·穿越缺口',
+      bannerMsg: '💥 进入超新星遗迹 · 激波横扫，精准穿越青色平静缺口！',
       pillBorder: 'rgba(255, 140, 82, 0.6)', pillColor: '#ffb184',
       isLight: false,
       top: [14, 8, 22], mid: [42, 20, 32], bot: [16, 26, 46],
@@ -1614,8 +1563,8 @@
       hazardType: 'supernova_remnant', bodyType: 'supernova_remnant'
     },
     {
-      id: 'dark_nebula', category: '星云与星团', icon: '🌑', name: '暗星云', shortHint: '分子云遮光·前向探照',
-      bannerMsg: '🌑 进入暗星云 · 分子云遮蔽星光，依靠探照灯航行！',
+      id: 'dark_nebula', category: '星云与星团', icon: '🌑', name: '暗星云', shortHint: '分子云全暗·探照灯航行',
+      bannerMsg: '🌑 深入暗星云 · 致密分子云完全遮光，依靠前向探照灯！',
       pillBorder: 'rgba(130, 168, 224, 0.55)', pillColor: '#b7ceef',
       isLight: false,
       top: [3, 4, 9], mid: [8, 10, 18], bot: [12, 10, 16],
@@ -1625,8 +1574,8 @@
       hazardType: 'dark_nebula', bodyType: 'dark_nebula'
     },
     {
-      id: 'star_cluster', category: '星云与星团', icon: '✨', name: '球状星团', shortHint: '恒星风扰动·陨石提速',
-      bannerMsg: '✨ 穿过球状星团 · 恒星风湍流与高频陨石来袭！',
+      id: 'star_cluster', category: '星云与星团', icon: '✨', name: '球状星团', shortHint: '引力弹弓·高频微流星雨',
+      bannerMsg: '✨ 穿过球状星团 · 密集恒星扰动引发高频微流星雨！',
       pillBorder: 'rgba(255, 224, 152, 0.58)', pillColor: '#ffe3a3',
       isLight: false,
       top: [7, 10, 26], mid: [18, 24, 52], bot: [10, 14, 34],
@@ -1637,8 +1586,8 @@
     },
     // ===== 4. 河外星系与大尺度天体 (4) =====
     {
-      id: 'spiral_galaxy', category: '河外星系', icon: '🌀', name: '旋涡星系', shortHint: '旋臂科氏力·垂向漂移',
-      bannerMsg: '🌀 靠近旋涡星系 · 旋臂潮汐带带来轻缓垂向漂移！',
+      id: 'spiral_galaxy', category: '河外星系', icon: '🌀', name: '旋涡星系', shortHint: '旋臂密度波·垂向冲浪',
+      bannerMsg: '🌀 穿越旋涡星系 · 斜向旋臂密度波引发强垂向起伏！',
       pillBorder: 'rgba(136, 186, 255, 0.58)', pillColor: '#b5d4ff',
       isLight: false,
       top: [6, 9, 24], mid: [16, 26, 54], bot: [12, 16, 36],
@@ -1648,8 +1597,8 @@
       hazardType: 'spiral_galaxy', bodyType: 'spiral_galaxy'
     },
     {
-      id: 'edge_on_galaxy', category: '河外星系', icon: '🛸', name: '侧向星系', shortHint: '赤道暗尘带·中层阻滞',
-      bannerMsg: '🛸 横穿侧向星系 · 中段赤道暗尘带产生微阻滞！',
+      id: 'edge_on_galaxy', category: '河外星系', icon: '🛸', name: '侧向星系', shortHint: '赤道暗尘带·中层强减速',
+      bannerMsg: '🛸 横穿侧向星系 · 中段暗尘带大幅减速飞船与陨石！',
       pillBorder: 'rgba(242, 198, 134, 0.58)', pillColor: '#f5d29c',
       isLight: false,
       top: [8, 9, 20], mid: [24, 22, 34], bot: [10, 12, 24],
@@ -1659,8 +1608,8 @@
       hazardType: 'edge_on_galaxy', bodyType: 'edge_on_galaxy'
     },
     {
-      id: 'colliding_galaxies', category: '河外星系', icon: '🌌', name: '碰撞星系', shortHint: '双核潮汐剪切·碎屑流',
-      bannerMsg: '🌌 进入碰撞星系 · 双核潮汐剪切拉扯并加密碎屑流！',
+      id: 'colliding_galaxies', category: '河外星系', icon: '🌌', name: '碰撞星系', shortHint: '双星系潮汐·交叉碎屑流',
+      bannerMsg: '🌌 进入碰撞星系 · 上下潮汐流卷起斜向交叉碎屑！',
       pillBorder: 'rgba(182, 142, 255, 0.58)', pillColor: '#d0b5ff',
       isLight: false,
       top: [10, 6, 24], mid: [28, 16, 48], bot: [16, 24, 48],
@@ -1670,8 +1619,8 @@
       hazardType: 'colliding_galaxies', bodyType: 'colliding_galaxies'
     },
     {
-      id: 'quasar', category: '河外星系', icon: '⚡', name: '类星体', shortHint: '相对论喷流·光道预警',
-      bannerMsg: '⚡ 类星体高能喷流定期横扫 · 留意预警光道！',
+      id: 'quasar', category: '河外星系', icon: '⚡', name: '类星体', shortHint: '相对论喷流·高能光轨',
+      bannerMsg: '⚡ 类星体高能喷流锁定发射 · 提前离开预警光轨！',
       pillBorder: 'rgba(130, 216, 255, 0.65)', pillColor: '#a6e4ff',
       isLight: false,
       top: [4, 10, 28], mid: [14, 24, 58], bot: [24, 12, 42],
@@ -1682,8 +1631,8 @@
     },
     // ===== 5. 过境小天体 (1) =====
     {
-      id: 'great_comet', category: '过境小天体', icon: '☄️', name: '远景大彗星', shortHint: '彗尾侧风·冰尘掠过',
-      bannerMsg: '☄️ 远景大彗星掠过近日点 · 彗尾带来持续倾斜侧风！',
+      id: 'great_comet', category: '过境小天体', icon: '☄️', name: '远景大彗星', shortHint: '太阳风离子尾·强斜向逆风',
+      bannerMsg: '☄️ 远景大彗星近日点 · 强太阳风离子尾带来持续逆风！',
       pillBorder: 'rgba(122, 216, 255, 0.6)', pillColor: '#dcf4ff',
       isLight: false,
       top: [7, 11, 24], mid: [14, 22, 38], bot: [10, 14, 24],
@@ -1801,11 +1750,6 @@
   let clearedOnce = false;
   try { clearedOnce = localStorage.getItem(LS_CLEARED) === '1' || hiScore >= CLEAR_SCORE; } catch {}
   let endlessMode = false;
-  let difficulty = 'normal';
-  try {
-    const savedDiff = localStorage.getItem(LS_DIFF);
-    if (savedDiff === 'hard' || savedDiff === 'normal') difficulty = savedDiff;
-  } catch {}
   let revengeMode = false;
   const rev = {
     x: W * 0.78,
@@ -1855,45 +1799,63 @@
     alpha: 0,
     darkAlpha: 0,
     dustAlpha: 0,
-    pulsarTimer: 4.2,
+    iceAlpha: 0,
+    pulsarTimer: 3.4,
     pulsarPhase: 'idle', // 'idle' | 'warn' | 'beam'
     pulsarAngle: 0,
     pulsarX: 640,
     pulsarY: 160,
-    quasarTimer: 4.8,
+    quasarTimer: 3.6,
     quasarPhase: 'idle', // 'idle' | 'warn' | 'beam'
-    quasarY: 360,
-    wdTimer: 5.5,
+    quasarY: 180,
+    wdTimer: 3.8,
     wdPhase: 'idle', // 'idle' | 'warn' | 'flash'
+    wdX: 560,
+    wdW: 165,
     wdFlashed: false,
-    waveTimer: 3.6,
+    waveTimer: 2.8,
     waveRadius: 0,
     waveActive: false,
-    snTimer: 4.5,
+    snTimer: 3.4,
     snPhase: 'idle', // 'idle' | 'warn' | 'blast'
     snX: 1280,
+    snGapY: 170,
+    snGapH: 106,
     plumes: [
-      { x: 420, w: 86, phase: 0 },
-      { x: 940, w: 94, phase: 2.4 }
+      { x: 420, w: 82, phase: 0 },
+      { x: 880, w: 86, phase: 2.4 }
+    ],
+    nebulaClouds: [
+      { x: 260, y: 95, rx: 145, ry: 74, spd: 0.42, hue: 'magenta' },
+      { x: 640, y: 235, rx: 160, ry: 80, spd: 0.52, hue: 'cyan' },
+      { x: 960, y: 125, rx: 150, ry: 76, spd: 0.46, hue: 'magenta' },
+      { x: 1240, y: 245, rx: 140, ry: 72, spd: 0.38, hue: 'cyan' }
     ]
   };
 
   function resetEnvState() {
-    envState.pulsarTimer = 3.8;
+    envState.heatRate = 0;
+    envState.pulsarTimer = 2.8;
     envState.pulsarPhase = 'idle';
-    envState.quasarTimer = 4.2;
+    envState.quasarTimer = 3.0;
     envState.quasarPhase = 'idle';
-    envState.wdTimer = 5.0;
+    envState.wdTimer = 3.2;
     envState.wdPhase = 'idle';
+    envState.wdX = W * 0.58;
     envState.wdFlashed = false;
-    envState.waveTimer = 3.2;
+    envState.waveTimer = 2.4;
     envState.waveRadius = 0;
     envState.waveActive = false;
-    envState.snTimer = 4.0;
+    envState.snTimer = 2.8;
     envState.snPhase = 'idle';
     envState.snX = W + 60;
+    envState.snGapY = H * 0.5;
     envState.plumes[0].x = W * 0.42;
     envState.plumes[1].x = W * 0.88;
+    envState.nebulaClouds[0].x = 260; envState.nebulaClouds[0].y = 95;
+    envState.nebulaClouds[1].x = 640; envState.nebulaClouds[1].y = 235;
+    envState.nebulaClouds[2].x = 960; envState.nebulaClouds[2].y = 125;
+    envState.nebulaClouds[3].x = 1240; envState.nebulaClouds[3].y = 245;
   }
 
   function pickNextRandomSectorIdx(excludeIdx) {
@@ -2172,11 +2134,6 @@
         ovEndlessBtn.classList.add('hidden-btn');
       }
     }
-    if (diffRow) {
-      diffRow.classList.toggle('hidden-btn', revengeMode || state === 'paused');
-    }
-    if (diffNormalBtn) diffNormalBtn.classList.toggle('active', difficulty === 'normal');
-    if (diffHardBtn) diffHardBtn.classList.toggle('active', difficulty === 'hard');
   }
 
   function startRevengeMode() {
@@ -2217,9 +2174,26 @@
     rev.beamFlash = 0;
     obstacles.length = 0;
     warnings.length = 0;
+    aliens.length = 0;
+    alienBullets.length = 0;
+    pickups.length = 0;
+    coolClouds.length = 0;
     particles.length = 0;
     shockwaves.length = 0;
     floatTexts.length = 0;
+    blackHole.activeAlpha = 0;
+    blackHole.pullX = 0;
+    blackHole.pullY = 0;
+    nebulaAlpha = 0;
+    solarAlpha = 0;
+    activeSectorIdx = 0;
+    themeIdx = 0;
+    themeBlend = 0;
+    envState.alpha = 0;
+    envState.darkAlpha = 0;
+    envState.dustAlpha = 0;
+    envState.iceAlpha = 0;
+    resetEnvState();
     megaEvent = null;
     megaBanner.classList.remove('on');
     if (typeof resetAllInputs === 'function') resetAllInputs();
@@ -2237,6 +2211,9 @@
 
   function revengeGameOver(reason) {
     state = 'gameover';
+    BGM.sync();
+    syncWakeLock();
+    haptic(28);
     gameOverLock = 0.55;
     rev.hp = 0;
     if (typeof resetAllInputs === 'function') resetAllInputs();
@@ -2264,7 +2241,17 @@
     megaEvent = null;
     megaBanner.classList.remove('on');
     obstacles.length = 0;
+    warnings.length = 0;
+    rev.bolts.length = 0;
+    rev.runners.length = 0;
+    rev.rocks.length = 0;
+    particles.length = 0;
+    shockwaves.length = 0;
+    floatTexts.length = 0;
+    envState.heatRate = 0;
     state = 'ready';
+    BGM.sync();
+    syncWakeLock();
     if (typeof resetAllInputs === 'function') resetAllInputs();
     ovTitle.textContent = '🚀 星际疾驰 · 自由深空';
     ovDesc.innerHTML = '按住 <strong>空格 / ↑ / W</strong> 推进爬升，松手重力加速下坠，<strong>↓ / S</strong> 俯冲，<strong>← → / A D</strong> 左右机动。<br/>突破 <strong>9999 分</strong>即可通关并解锁<strong>∞ 无尽冲榜模式</strong>！';
@@ -2314,10 +2301,19 @@
     alienBullets.length = 0;
     megaEvent = null;
     megaBanner.classList.remove('on');
+    player.vx = 0;
+    player.vy = 0;
+    player.y = Math.max(TOP_BOUND + 32, Math.min(BOT_BOUND - 40, player.y));
     player.shield = true;
     player.shieldRecharge = 0;
     player.invuln = 1.5;
     player.hull = 100;
+    player.burning = false;
+    player.solarHeated = false;
+    player.burnIntensity = 0;
+    player.coolDelay = 0;
+    coolClouds.length = 0;
+    resetEnvState();
     overlay.classList.add('hidden');
     pauseBtn.textContent = '⏸';
     lastTime = performance.now();
@@ -2349,6 +2345,7 @@
     envState.alpha = 0;
     envState.darkAlpha = 0;
     envState.dustAlpha = 0;
+    envState.iceAlpha = 0;
     resetEnvState();
     gameOverLock = 0;
 
@@ -2570,10 +2567,12 @@
   }
 
   function spawnShockwave(x, y, color, maxR, dur = 0.28) {
+    if (shockwaves.length >= 24) shockwaves.shift();
     shockwaves.push({ x, y, color, maxR, life: dur, maxLife: dur });
   }
 
   function spawnFloat(x, y, text, color) {
+    if (floatTexts.length >= 16) floatTexts.shift();
     floatTexts.push({ x, y, text, color, life: 0.95, maxLife: 0.95 });
   }
 
@@ -2767,37 +2766,74 @@
     return false;
   }
 
-  // 1. Spawn Floating Space Asteroid Debris (random size, varied material, no fire)
-  function spawnDebris(isBelt = false) {
-    const maxObs = isBelt ? 13 : 9;
+  // 1. Spawn Floating Space Asteroid Debris (sector-tailored geometry & trajectory, always fair)
+  function spawnDebris(isBelt = false, sectorId = '') {
+    const isRinged = sectorId === 'ringed_planet';
+    const isRoche = sectorId === 'roche_world';
+    const isColliding = sectorId === 'colliding_galaxies';
+    const maxObs = isBelt ? 12 : (isRinged ? 11 : 9);
     if (obstacles.length >= maxObs) return;
-    // Random size tiers: small (12-16), medium (17-23), large (24-31)
-    const sizeRoll = Math.random();
-    const r = sizeRoll < 0.38
-      ? (12 + Math.random() * 4.5)
-      : (sizeRoll < 0.78 ? (17 + Math.random() * 6.5) : (24 + Math.random() * 7.5));
-    const aspect = 0.80 + Math.random() * 0.32;
+
+    let r, aspect, matKey;
+    if (isRinged) {
+      // Crystalline ice-ring shards: sleek, smaller, faster parallel streams
+      r = 9.5 + Math.random() * 4.5;
+      aspect = 0.58 + Math.random() * 0.24;
+      matKey = 'crystal';
+    } else if (isRoche && Math.random() < 0.58) {
+      // Large tidally stressed rocks that will fracture mid-flight inside the Roche limit
+      r = 22 + Math.random() * 7.5;
+      aspect = 0.84 + Math.random() * 0.26;
+      matKey = Math.random() < 0.55 ? 'obsidian' : 'basalt';
+    } else {
+      const sizeRoll = Math.random();
+      r = sizeRoll < 0.38
+        ? (12 + Math.random() * 4.5)
+        : (sizeRoll < 0.78 ? (17 + Math.random() * 6.5) : (24 + Math.random() * 7.5));
+      aspect = 0.80 + Math.random() * 0.32;
+      matKey = MATERIAL_KEYS[Math.floor(Math.random() * MATERIAL_KEYS.length)];
+    }
     const rx = r;
     const ry = r * aspect;
-    const matKey = MATERIAL_KEYS[Math.floor(Math.random() * MATERIAL_KEYS.length)];
 
     // Choose non-deadlocking position and drift vector
-    for (let tries = 0; tries < 7; tries++) {
+    for (let tries = 0; tries < 8; tries++) {
       const x0 = W + r + 28;
-      const y0 = TOP_BOUND + r + Math.random() * (BOT_BOUND - TOP_BOUND - r * 2);
-      const vx = -(speed * (0.76 + Math.random() * 0.34));
-      const vy = (Math.random() - 0.5) * 62; // gentle orbital drift
+      let y0 = TOP_BOUND + r + Math.random() * (BOT_BOUND - TOP_BOUND - r * 2);
+      let vx = -(speed * (0.76 + Math.random() * 0.34));
+      let vy = (Math.random() - 0.5) * 62;
+
+      if (isRinged) {
+        // Parallel inclined Keplerian ice-ring lanes with clean open gaps
+        const lane = Math.floor(Math.random() * 4);
+        y0 = TOP_BOUND + 24 + lane * ((BOT_BOUND - TOP_BOUND - 48) / 3) + (Math.random() - 0.5) * 18;
+        vx = -(speed * (1.06 + Math.random() * 0.24));
+        vy = -vx * 0.14; // consistent tilted ring-plane angle
+      } else if (isColliding) {
+        // Opposing diagonal tidal cross-streams: upper drifts down-left, lower drifts up-left
+        const upperStream = Math.random() < 0.5;
+        y0 = upperStream
+          ? (TOP_BOUND + r + Math.random() * (H * 0.34))
+          : (H * 0.56 + Math.random() * Math.max(10, BOT_BOUND - H * 0.56 - r));
+        vx = -(speed * (0.82 + Math.random() * 0.28));
+        vy = upperStream ? (74 + Math.random() * 54) : -(74 + Math.random() * 54);
+      }
 
       if (!violatesSafeCorridor(x0, y0, vx, vy, r)) {
         const geo = makeDetailedRock(rx, ry, Math.random() * 200, matKey);
+        const rocheSplit = isRoche && r >= 21;
         obstacles.push({
           kind: 'debris',
           x: x0, y: y0,
           vx, vy,
           r, rx, ry,
           rot: Math.random() * Math.PI * 2,
-          rotSpd: (Math.random() < 0.5 ? -1 : 1) * (0.5 + Math.random() * 1.4),
+          rotSpd: (Math.random() < 0.5 ? -1 : 1) * (isRinged ? (1.6 + Math.random() * 2.0) : (0.5 + Math.random() * 1.4)),
           matKey,
+          isIceShard: isRinged,
+          rocheSplit,
+          hasSplit: false,
+          splitX: rocheSplit ? (W * (0.56 + Math.random() * 0.16)) : 0,
           pts: geo.pts,
           craters: geo.craters,
           vein: geo.vein,
@@ -2809,14 +2845,17 @@
   }
 
   // 2. Spawn Incoming Fiery Meteorite (rear zone <=10% W unlocked after 1500 pts, hard-capped at <=10%)
-  function spawnMeteorWithWarning() {
-    if (obstacles.length + warnings.length >= 10) return;
+  function spawnMeteorWithWarning(sectorId = '') {
+    const isCluster = sectorId === 'star_cluster';
+    if (obstacles.length + warnings.length >= (isCluster ? 12 : 10)) return;
 
-    // Random meteorite size: small fast shard (10-13), standard (14-18), heavy blazing bolide (19-25)
+    // Random meteorite size (Star Cluster triggers compact, fast micro-meteorite showers)
     const sizeRoll = Math.random();
-    const r = sizeRoll < 0.36
-      ? (10.5 + Math.random() * 3)
-      : (sizeRoll < 0.78 ? (14 + Math.random() * 4.5) : (19 + Math.random() * 6));
+    const r = isCluster
+      ? (9.0 + Math.random() * 3.8)
+      : (sizeRoll < 0.36
+        ? (10.5 + Math.random() * 3)
+        : (sizeRoll < 0.78 ? (14 + Math.random() * 4.5) : (19 + Math.random() * 6)));
 
     const rearXLimit = W * REAR_ZONE_RATIO;
     const frontMinX = Math.max(rearXLimit + 18, 40);
@@ -2874,7 +2913,7 @@
       }
 
       const angle = Math.atan2(targetY - y0, targetX - x0);
-      const spdMag = speed * (0.95 + Math.random() * 0.32);
+      const spdMag = speed * (isCluster ? (1.06 + Math.random() * 0.32) : (0.95 + Math.random() * 0.32));
       const vx = Math.cos(angle) * spdMag;
       const vy = Math.sin(angle) * spdMag;
       const grav = 0; // straight deep-space trajectory matching the edge-warning preview line
@@ -3371,6 +3410,7 @@
       }
     }
 
+    if (particles.length > 260) particles.splice(0, particles.length - 260);
     for (let i = particles.length - 1; i >= 0; i--) {
       const p = particles[i];
       p.life -= dt;
@@ -3587,12 +3627,14 @@
     const targetBH = activeSector.id === 'black_hole' ? (megaCrisisActive ? 0.25 : 1) : 0;
     const targetDark = activeSector.id === 'dark_nebula' ? (megaCrisisActive ? 0.14 : 1) : 0;
     const targetDust = activeSector.id === 'edge_on_galaxy' ? (megaCrisisActive ? 0.18 : 1) : 0;
+    const targetIce = activeSector.id === 'ice_world' ? (megaCrisisActive ? 0.12 : 1) : 0;
     const targetEnv = activeSector.hazardType !== 'none' ? (megaCrisisActive ? 0.15 : 1) : 0;
     nebulaAlpha += (targetNebula - nebulaAlpha) * Math.min(1, dt * 2.8);
     solarAlpha += (targetSolar - solarAlpha) * Math.min(1, dt * 2.8);
     blackHole.activeAlpha += (targetBH - blackHole.activeAlpha) * Math.min(1, dt * 2.6);
     envState.darkAlpha += (targetDark - envState.darkAlpha) * Math.min(1, dt * 2.6);
     envState.dustAlpha += (targetDust - envState.dustAlpha) * Math.min(1, dt * 2.6);
+    envState.iceAlpha += (targetIce - envState.iceAlpha) * Math.min(1, dt * 2.6);
     envState.alpha += (targetEnv - envState.alpha) * Math.min(1, dt * 2.6);
 
     // Parallax stars, nebulae & distant dust debris
@@ -3620,9 +3662,9 @@
     player.bob += dt * 7;
 
     const isIceWorld = activeSector.id === 'ice_world' && !megaCrisisActive;
-    const thrustMult = isIceWorld ? 0.86 : 1.0;
+    const thrustMult = isIceWorld ? 0.90 : 1.0;
     let ay = 680; // true progressive downward gravity acceleration when thrust is released
-    if (activeSector.id === 'white_dwarf' && !megaCrisisActive) ay += 110; // denser white dwarf gravity
+    if (activeSector.id === 'white_dwarf' && !megaCrisisActive) ay += 240; // ultra-dense white dwarf gravity (680 -> 920)
     if (keys.thrust) {
       ay = -1260 * thrustMult; // crisp responsive upward thruster acceleration
     } else if (keys.dive) {
@@ -3634,51 +3676,86 @@
     if (keys.left && !keys.right) ax = -2200 * thrustMult;
     else if (keys.right && !keys.left) ax = 2200 * thrustMult;
 
-    // Cosmic environment forces & timed hazards (all paused during megaCrisisActive)
+    // Cosmic environment forces & timed hazards (all paused during megaCrisisActive; every hazard is 100% dodgeable even without shield!)
+    // Direct high-energy / thermal strike hazards shatter 1 shield layer on hit; ambient solar heat heats through shield at 75% rate until shield vents.
+    const shieldHeatMult = player.shield ? 0.75 : 1.0;
+    const gasShearDir = Math.sin(animTime * 0.45) >= 0 ? 1 : -1;
     let envHeatRate = 0;
+    function breakShieldFromHazard(msg, fxColor) {
+      if (!player.shield || player.invuln > 0 || player.coolShieldTimer > 0) return false;
+      const usedExtra = player.extraShield;
+      if (usedExtra) {
+        player.extraShield = false;
+      } else {
+        player.shield = false;
+        player.shieldRecharge = SHIELD_RECHARGE_TIME;
+      }
+      player.invuln = 0.95;
+      player.coolShieldTimer = Math.max(player.coolShieldTimer, 0.95);
+      screenShake = Math.max(screenShake, 9.5);
+      SFX.shieldBreak();
+      spawnBurst(player.x, player.y, usedExtra ? '#fde047' : fxColor, 22, 230, 'spark');
+      spawnShockwave(player.x, player.y, usedExtra ? '#fde047' : fxColor, 54, 0.32);
+      spawnFloat(player.x + 8, Math.max(40, player.y - 34), usedExtra ? `🛡️ 额外护盾抵挡：${msg}` : msg, usedExtra ? '#fde047' : fxColor);
+      updateHUD();
+      return true;
+    }
     if (!megaCrisisActive) {
       const hz = activeSector.hazardType;
       if (hz === 'gas_giant') {
-        const shearDir = Math.sin(animTime * 0.52) >= 0 ? 1 : -1;
-        ax += (player.y < H * 0.5 ? -175 : 175) * shearDir;
+        // Strong alternating zonal jet-stream bands (upper vs lower latitude)
+        ax += (player.y < H * 0.5 ? -620 : 620) * gasShearDir;
       } else if (hz === 'binary_moons') {
-        ay += Math.sin(animTime * 1.15) * 135;
+        // Rhythmic twin-moon tidal gravity wave (cycles between near-weightless and heavy tide)
+        ay += Math.sin(animTime * 1.35) * 340;
       } else if (hz === 'binary_stars') {
-        ax += Math.cos(animTime * 0.55) * 185;
-        ay += Math.sin(animTime * 0.55) * 75;
-        if (Math.abs(Math.sin(animTime * 0.55)) < 0.22 && !player.shield && player.coolShieldTimer <= 0) envHeatRate += 6.5;
+        // Rotating two-body gravitational orbital pull (also curves meteorites in obstacle loop)
+        ax += Math.cos(animTime * 0.72) * 380;
+        ay += Math.sin(animTime * 0.72) * 210;
       } else if (hz === 'great_comet') {
-        ax -= 135;
-        ay += 55;
-      } else if (hz === 'star_cluster') {
-        ay += Math.sin(animTime * 2.1) * 55 + Math.cos(animTime * 3.7) * 35;
+        // Sustained perihelion solar-wind ion-tail headwind
+        ax -= 460;
+        ay += 170;
       } else if (hz === 'spiral_galaxy') {
-        ay += Math.sin(animTime * 0.9 + player.x * 0.005) * 110;
-      } else if (hz === 'colliding_galaxies') {
-        ax += (player.y < H * 0.5 ? 140 : -140);
+        // Sweeping diagonal spiral density-wave bands (vertical wave surfing)
+        const wavePhase = animTime * 1.25 - player.x * 0.0085 + player.y * 0.004;
+        ay += Math.sin(wavePhase) * 360;
+      } else if (hz === 'nebula') {
+        // Drift localized ionized cloud banks across the viewport
+        for (const nc of envState.nebulaClouds) {
+          nc.x -= dx * nc.spd;
+          if (nc.x + nc.rx < -40) {
+            nc.x = W + nc.rx + 40 + Math.random() * 140;
+            nc.y = TOP_BOUND + 55 + Math.random() * (BOT_BOUND - TOP_BOUND - 110);
+          }
+        }
       } else if (hz === 'lava_world') {
         for (const pl of envState.plumes) {
-          pl.x -= dx * 0.36;
-          pl.phase += dt * 3.2;
+          pl.x -= dx * 0.38;
+          pl.phase += dt * 3.5;
           if (pl.x + pl.w < -40) pl.x = W + 90 + Math.random() * 140;
-          if (Math.abs(player.x - pl.x) < pl.w * 0.52 && player.y > H * 0.25) {
-            ay -= 260;
-            if (!player.shield && player.coolShieldTimer <= 0) envHeatRate += 14;
+          if (Math.abs(player.x - pl.x) < pl.w * 0.52 && player.y > H * 0.24) {
+            ay -= 640; // fierce volcanic thermal updraft
+            if (player.coolShieldTimer <= 0 && player.invuln <= 0) {
+              if (!breakShieldFromHazard('🌋 火山热羽流过载护盾！', '#fb923c')) {
+                envHeatRate += 40;
+              }
+            }
           }
         }
       } else if (hz === 'planetary_nebula') {
         envState.waveTimer -= dt;
         if (envState.waveTimer <= 0) {
-          envState.waveTimer = 6.5;
+          envState.waveTimer = 5.2;
           envState.waveActive = true;
           envState.waveRadius = 35;
         }
         if (envState.waveActive) {
-          envState.waveRadius += dt * 290;
+          envState.waveRadius += dt * 310;
           const wd = Math.hypot(player.x - planetX, player.y - planetY);
-          if (Math.abs(wd - envState.waveRadius) < 28 && wd > 10) {
-            ax += ((player.x - planetX) / wd) * 210;
-            ay += ((player.y - planetY) / wd) * 165;
+          if (Math.abs(wd - envState.waveRadius) < 34 && wd > 10) {
+            ax += ((player.x - planetX) / wd) * 540;
+            ay += ((player.y - planetY) / wd) * 420;
           }
           if (envState.waveRadius > Math.hypot(W, H)) envState.waveActive = false;
         }
@@ -3686,21 +3763,30 @@
         envState.snTimer -= dt;
         if (envState.snPhase === 'idle' && envState.snTimer <= 0) {
           envState.snPhase = 'warn';
-          envState.snTimer = 1.25;
+          envState.snTimer = 1.35;
+          // Telegraphed calm gap aligned near safeY so unshielded players can cleanly thread it!
+          envState.snGapY = Math.max(TOP_BOUND + 58, Math.min(BOT_BOUND - 58, safeY + (Math.random() - 0.5) * 60));
+          envState.snGapH = 106;
         } else if (envState.snPhase === 'warn' && envState.snTimer <= 0) {
           envState.snPhase = 'blast';
           envState.snX = W + 40;
-          envState.snTimer = 1.8;
+          envState.snTimer = 2.4;
           screenShake = Math.max(screenShake, 4.5);
         } else if (envState.snPhase === 'blast') {
-          envState.snX -= dt * 760;
-          if (Math.abs(player.x - envState.snX) < 42) {
-            ax -= 320;
-            if (!player.shield && player.coolShieldTimer <= 0) envHeatRate += 18;
+          envState.snX -= dt * 540;
+          const inShockX = Math.abs(player.x - envState.snX) < 36;
+          const inSafeGap = Math.abs(player.y - envState.snGapY) < envState.snGapH * 0.5;
+          if (inShockX && !inSafeGap) {
+            ax -= 680;
+            if (player.coolShieldTimer <= 0 && player.invuln <= 0) {
+              if (!breakShieldFromHazard('💥 超新星激波震碎护盾！', '#fb923c')) {
+                envHeatRate += 52;
+              }
+            }
           }
           if (envState.snX < -60 || envState.snTimer <= 0) {
             envState.snPhase = 'idle';
-            envState.snTimer = 6.2;
+            envState.snTimer = 4.6;
           }
         }
       } else if (hz === 'pulsar') {
@@ -3710,59 +3796,76 @@
           envState.pulsarTimer = 1.5;
           envState.pulsarX = Math.max(120, Math.min(W - 120, planetX));
           envState.pulsarY = Math.max(80, Math.min(H - 140, planetY));
-          envState.pulsarAngle = Math.atan2(player.y - envState.pulsarY, player.x - envState.pulsarX) + (Math.random() - 0.5) * 0.28;
+          envState.pulsarAngle = Math.atan2(player.y - envState.pulsarY, player.x - envState.pulsarX) + (Math.random() - 0.5) * 0.25;
         } else if (envState.pulsarPhase === 'warn' && envState.pulsarTimer <= 0) {
           envState.pulsarPhase = 'beam';
-          envState.pulsarTimer = 0.65;
+          envState.pulsarTimer = 0.75;
         } else if (envState.pulsarPhase === 'beam') {
-          envState.pulsarAngle += dt * 0.42;
+          envState.pulsarAngle += dt * 0.48;
           const bx = Math.cos(envState.pulsarAngle), by = Math.sin(envState.pulsarAngle);
           const px = player.x - envState.pulsarX, py = player.y - envState.pulsarY;
-          const perp = Math.abs(px * by - py * bx);
-          if (perp < 34 && !player.shield && player.coolShieldTimer <= 0) envHeatRate += 28;
+          const signedPerp = px * by - py * bx;
+          if (Math.abs(signedPerp) < 28) {
+            const pushSign = signedPerp >= 0 ? 1 : -1;
+            ax += by * pushSign * 240;
+            ay += -bx * pushSign * 240;
+            if (player.coolShieldTimer <= 0 && player.invuln <= 0) {
+              if (!breakShieldFromHazard('✦ 脉冲星光束击碎护盾！', '#38bdf8')) {
+                envHeatRate += 56;
+              }
+            }
+          }
           if (envState.pulsarTimer <= 0) {
             envState.pulsarPhase = 'idle';
-            envState.pulsarTimer = 5.4;
+            envState.pulsarTimer = 4.4;
           }
         }
       } else if (hz === 'quasar') {
         envState.quasarTimer -= dt;
         if (envState.quasarPhase === 'idle' && envState.quasarTimer <= 0) {
           envState.quasarPhase = 'warn';
-          envState.quasarTimer = 1.6;
-          // Place quasar jet lane away from current safeY when possible for fair counterplay
+          envState.quasarTimer = 1.55;
+          // Place quasar jet rail away from current safeY (>75% viewport height remains safe)
           const pickHigh = safeY > H * 0.5;
-          envState.quasarY = pickHigh ? (TOP_BOUND + 55 + Math.random() * (H * 0.26)) : (H * 0.62 + Math.random() * (BOT_BOUND - H * 0.62 - 55));
+          envState.quasarY = pickHigh ? (TOP_BOUND + 52 + Math.random() * (H * 0.24)) : (H * 0.62 + Math.random() * (BOT_BOUND - H * 0.62 - 52));
         } else if (envState.quasarPhase === 'warn' && envState.quasarTimer <= 0) {
           envState.quasarPhase = 'beam';
-          envState.quasarTimer = 0.70;
-          screenShake = Math.max(screenShake, 3.8);
+          envState.quasarTimer = 0.75;
+          screenShake = Math.max(screenShake, 4.5);
         } else if (envState.quasarPhase === 'beam') {
-          if (Math.abs(player.y - envState.quasarY) < 34 && !player.shield && player.coolShieldTimer <= 0) envHeatRate += 36;
+          if (Math.abs(player.y - envState.quasarY) < 34 && player.coolShieldTimer <= 0 && player.invuln <= 0) {
+            if (!breakShieldFromHazard('⚡ 类星体喷流击穿护盾！', '#7dd3fc')) {
+              envHeatRate += 68;
+            }
+          }
           if (envState.quasarTimer <= 0) {
             envState.quasarPhase = 'idle';
-            envState.quasarTimer = 5.8;
+            envState.quasarTimer = 4.6;
           }
         }
       } else if (hz === 'white_dwarf') {
+        // Telegraphed vertical EUV radiation column (100% dodgeable horizontally even without shield!)
         envState.wdTimer -= dt;
         if (envState.wdPhase === 'idle' && envState.wdTimer <= 0) {
           envState.wdPhase = 'warn';
-          envState.wdTimer = 1.3;
-          envState.wdFlashed = false;
+          envState.wdTimer = 1.4;
+          envState.wdW = 165;
+          // Aim near player's current X so player actively repositions, while keeping >80% screen width safe
+          envState.wdX = Math.max(130, Math.min(W - 130, player.x + (Math.random() - 0.5) * 140));
         } else if (envState.wdPhase === 'warn' && envState.wdTimer <= 0) {
           envState.wdPhase = 'flash';
-          envState.wdTimer = 0.38;
-          if (!envState.wdFlashed && !player.shield && player.coolShieldTimer <= 0) {
-            envState.wdFlashed = true;
-            player.hull = Math.max(1, player.hull - 7);
-            player.coolDelay = 0.7;
-            spawnFloat(player.x + 8, player.y - 30, '⚡ 极紫外闪耀 -7%', '#dbeafe');
-            updateHUD();
+          envState.wdTimer = 0.52;
+          screenShake = Math.max(screenShake, 3.2);
+        } else if (envState.wdPhase === 'flash') {
+          if (Math.abs(player.x - envState.wdX) < envState.wdW * 0.5 && player.coolShieldTimer <= 0 && player.invuln <= 0) {
+            if (!breakShieldFromHazard('⚪ 极紫外辐射击穿护盾！', '#bae6fd')) {
+              envHeatRate += 52;
+            }
           }
-        } else if (envState.wdPhase === 'flash' && envState.wdTimer <= 0) {
-          envState.wdPhase = 'idle';
-          envState.wdTimer = 6.8;
+          if (envState.wdTimer <= 0) {
+            envState.wdPhase = 'idle';
+            envState.wdTimer = 4.8;
+          }
         }
       }
     }
@@ -3779,9 +3882,9 @@
       if (activeSector.id === 'black_hole' && !megaCrisisActive) {
         const bdx = blackHole.x - player.x;
         const bdy = blackHole.y - player.y;
-        const bDist = Math.max(95, Math.hypot(bdx, bdy));
-        // Smooth inverse-distance gravity capped at 410 px/s^2 (clearly felt, yet always counterable by thrusters)
-        const pullMag = Math.min(410, 82000 / (bDist + 65)) * blackHole.activeAlpha;
+        const bDist = Math.max(90, Math.hypot(bdx, bdy));
+        // Strong inverse-distance gravity capped at 520 px/s^2 (unmistakably felt, always escapable by thrusters)
+        const pullMag = Math.min(520, 105000 / (bDist + 65)) * blackHole.activeAlpha;
         blackHole.pullX = (bdx / bDist) * pullMag;
         blackHole.pullY = (bdy / bDist) * pullMag;
         ax += blackHole.pullX;
@@ -3789,23 +3892,26 @@
       }
     }
     player.vx += ax * dt;
-    if (activeSector.id === 'edge_on_galaxy' && !megaCrisisActive && player.y > H * 0.40 && player.y < H * 0.60) {
-      player.vx *= Math.pow(0.95, dt * 60);
-      player.vy *= Math.pow(0.96, dt * 60);
+    if (activeSector.id === 'edge_on_galaxy' && !megaCrisisActive && player.y > H * 0.37 && player.y < H * 0.63) {
+      // Thick equatorial dust lane imposes strong viscous drag on ship
+      player.vx *= Math.pow(0.87, dt * 60);
+      player.vy *= Math.pow(0.89, dt * 60);
     }
 
-    // Asymmetric vertical damping:
-    // - Free falling (vy >= 0, no thrust): near-zero damping so gravity visibly accelerates downward!
-    // - Reversing from a fast fall into upward thrust: strong braking damping for crisp recovery!
-    // - Climbing with thrust: light stabilization damping for smooth hovering/cornering.
+    // Asymmetric vertical damping (Ice World reduces braking damping for genuine low-friction cryo drift!)
     if (keys.thrust) {
-      player.vy *= Math.pow(player.vy > 0 ? 0.85 : 0.96, dt * 60);
+      const brakeDamp = isIceWorld ? 0.91 : 0.85;
+      const climbDamp = isIceWorld ? 0.985 : 0.96;
+      player.vy *= Math.pow(player.vy > 0 ? brakeDamp : climbDamp, dt * 60);
     } else if (keys.dive) {
       player.vy *= Math.pow(0.985, dt * 60);
     } else {
-      player.vy *= Math.pow(player.vy < 0 ? 0.945 : 0.994, dt * 60);
+      const coastUpDamp = isIceWorld ? 0.982 : 0.945;
+      player.vy *= Math.pow(player.vy < 0 ? coastUpDamp : 0.994, dt * 60);
     }
-    player.vx *= Math.pow(keys.left || keys.right ? 0.92 : 0.84, dt * 60);
+    const hMoveDamp = isIceWorld ? 0.965 : 0.92;
+    const hIdleDamp = isIceWorld ? 0.955 : 0.84;
+    player.vx *= Math.pow(keys.left || keys.right ? hMoveDamp : hIdleDamp, dt * 60);
 
     // Clamp velocities
     player.vy = Math.max(-380, Math.min(460, player.vy));
@@ -3824,14 +3930,9 @@
     if (player.y < TOP_BOUND) {
       player.y = TOP_BOUND;
       if (player.vy < 0) player.vy = 0;
-    } else if (difficulty === 'hard' && !revengeMode) {
-      if (player.y > H + 12) {
-        gameOver('fall');
-        return;
-      }
-    } else if (player.y > BOT_BOUND) {
-      player.y = BOT_BOUND;
-      if (player.vy > 0) player.vy = 0;
+    } else if (player.y > H + 12) {
+      gameOver('fall');
+      return;
     }
 
     // Smooth pitch tilt matching climb/dive velocity (stronger nose-down cue during accelerated drop)
@@ -3877,30 +3978,30 @@
       }
     }
 
-    // Spawn Asteroid Debris & Fiery Meteorites continuously (other obstacles remain & can be smashed by Mega Meteorite!)
+    // Spawn Asteroid Debris & Fiery Meteorites continuously (sector-aware patterns & pacing)
     const diffFactor = Math.min(1, score / 1400);
     const isBelt = activeSector.id === 'roche_world';
-    const debrisMult = isBelt ? 0.52 : (activeSector.id === 'colliding_galaxies' ? 0.72 : (activeSector.id === 'ringed_planet' ? 0.78 : 1.0));
+    const debrisMult = isBelt ? 0.72 : (activeSector.id === 'colliding_galaxies' ? 0.72 : (activeSector.id === 'ringed_planet' ? 0.66 : 1.0));
     debrisSpawnTimer -= dt;
     if (debrisSpawnTimer <= 0) {
-      spawnDebris(isBelt || activeSector.id === 'colliding_galaxies');
+      spawnDebris(isBelt || activeSector.id === 'colliding_galaxies', activeSector.id);
       const baseDebrisCd = lerp(1.05, 0.56, diffFactor) + Math.random() * 0.42;
       debrisSpawnTimer = baseDebrisCd * debrisMult;
     }
 
     meteorSpawnTimer -= dt;
     if (meteorSpawnTimer <= 0) {
-      spawnMeteorWithWarning();
-      const meteorMult = activeSector.id === 'star_cluster' ? 0.86 : 1.0;
+      spawnMeteorWithWarning(activeSector.id);
+      const meteorMult = activeSector.id === 'star_cluster' ? 0.64 : 1.0;
       meteorSpawnTimer = (lerp(2.1, 0.92, diffFactor) + Math.random() * 0.72) * meteorMult;
     }
 
-    // Solar / Lava Sector Cryo Coolant Clouds (lets player briefly insulate against intense heat & cool down!)
+    // Solar / Lava Sector Cryo Coolant Clouds (reliable thermal lifeline even without shield!)
     if ((activeSector.id === 'solar' || activeSector.id === 'lava_world') && !megaCrisisActive) {
       coolCloudTimer -= dt;
       if (coolCloudTimer <= 0) {
         spawnCoolCloud();
-        coolCloudTimer = 2.6 + Math.random() * 1.2;
+        coolCloudTimer = activeSector.id === 'solar' ? (2.0 + Math.random() * 0.85) : (2.6 + Math.random() * 1.1);
       }
     }
     for (let i = coolClouds.length - 1; i >= 0; i--) {
@@ -3910,8 +4011,8 @@
       if (cc.x < -70) { coolClouds.splice(i, 1); continue; }
       if (!cc.used && Math.hypot(cc.x - player.x, cc.y - player.y) < cc.r + 18) {
         cc.used = true;
-        player.coolShieldTimer = 4.2;
-        player.hull = Math.min(100, player.hull + 26);
+        player.coolShieldTimer = 4.5;
+        player.hull = Math.min(100, player.hull + 30);
         player.coolDelay = 0;
         if (player.shield) {
           distance += 20 / 0.024;
@@ -3920,7 +4021,7 @@
         SFX.coolCloudGet();
         spawnBurst(cc.x, cc.y, '#bae6fd', 20, 175, 'spark');
         spawnShockwave(cc.x, cc.y, '#38bdf8', 54, 0.34);
-        spawnFloat(player.x + 6, Math.max(42, player.y - 28), '❄️ 低温隔热 4.2s', '#bae6fd');
+        spawnFloat(player.x + 6, Math.max(42, player.y - 28), '❄️ 低温隔热 4.5s', '#bae6fd');
         coolClouds.splice(i, 1);
         updateHUD();
       }
@@ -4000,9 +4101,75 @@
       if (ob.kind === 'meteor') {
         ob.vy += ob.grav * dt; // continuous falling gravity
       }
-      ob.x += ob.vx * dt;
-      ob.y += ob.vy * dt;
+      // Sector-specific astrophysics acting on obstacles themselves
+      let obSpeedScale = 1.0;
+      if (!megaCrisisActive) {
+        const hz = activeSector.hazardType;
+        if (hz === 'gas_giant' && ob.kind === 'debris') {
+          ob.x += (ob.y < H * 0.5 ? -95 : 95) * gasShearDir * dt;
+        } else if (hz === 'binary_moons' && ob.kind === 'debris') {
+          ob.y += Math.sin(animTime * 1.35) * 48 * dt;
+        } else if (hz === 'binary_stars' && ob.kind === 'meteor') {
+          ob.vy += Math.sin(animTime * 0.72) * 135 * dt;
+        } else if (hz === 'black_hole' && blackHole.activeAlpha > 0.2) {
+          const bdx = blackHole.x - ob.x;
+          const bdy = blackHole.y - ob.y;
+          const bDist = Math.hypot(bdx, bdy);
+          if (bDist > 36 && bDist < 260) {
+            const obPull = Math.min(240, 40000 / (bDist + 60)) * blackHole.activeAlpha;
+            ob.vx += (bdx / bDist) * obPull * dt;
+            ob.vy += (bdy / bDist) * obPull * dt;
+            if (ob.kind === 'debris') ob.vx = Math.min(ob.vx, -90);
+            const curSpd = Math.hypot(ob.vx, ob.vy);
+            const maxObSpd = speed * 1.65;
+            if (curSpd > maxObSpd) {
+              ob.vx = (ob.vx / curSpd) * maxObSpd;
+              ob.vy = (ob.vy / curSpd) * maxObSpd;
+            }
+          }
+        } else if (hz === 'planetary_nebula' && envState.waveActive && ob.kind === 'debris') {
+          const wd = Math.hypot(ob.x - planetX, ob.y - planetY);
+          if (Math.abs(wd - envState.waveRadius) < 34 && wd > 10) {
+            ob.vx += ((ob.x - planetX) / wd) * 260 * dt;
+            ob.vy += ((ob.y - planetY) / wd) * 220 * dt;
+          }
+        } else if (hz === 'edge_on_galaxy' && ob.y > H * 0.37 && ob.y < H * 0.63) {
+          obSpeedScale = 0.70; // thick equatorial dust slows rocks inside the central band
+        } else if (hz === 'great_comet' && ob.kind === 'debris') {
+          ob.vx = Math.max(ob.vx - 85 * dt, -speed * 1.45);
+        }
+      }
+      ob.x += ob.vx * obSpeedScale * dt;
+      ob.y += ob.vy * obSpeedScale * dt;
       ob.rot += ob.rotSpd * dt;
+
+      // Roche Limit tidal disruption: large rocks fracture mid-flight into 2 smaller diverging fragments (with ample reaction distance!)
+      if (!megaCrisisActive && activeSector.id === 'roche_world' && ob.kind === 'debris' && ob.rocheSplit && !ob.hasSplit && ob.x <= ob.splitX && ob.x > player.x + 135 && obstacles.length < 16) {
+        ob.hasSplit = true;
+        const subR = Math.max(10, ob.r * 0.56);
+        const geo1 = makeDetailedRock(subR, subR * 0.88, Math.random() * 200, ob.matKey);
+        const geo2 = makeDetailedRock(subR, subR * 0.92, Math.random() * 200, ob.matKey);
+        spawnBurst(ob.x, ob.y, '#fb923c', 12, 140, 'ember');
+        spawnShockwave(ob.x, ob.y, '#fb923c', ob.r * 1.7, 0.26);
+        obstacles.push({
+          kind: 'debris', x: ob.x, y: ob.y - subR * 0.7,
+          vx: ob.vx * 1.05, vy: ob.vy - 88,
+          r: subR, rx: subR, ry: subR * 0.88,
+          rot: ob.rot, rotSpd: -2.2, matKey: ob.matKey,
+          rocheSplit: false, hasSplit: true,
+          pts: geo1.pts, craters: geo1.craters, vein: geo1.vein, facet: geo1.facet
+        });
+        obstacles.push({
+          kind: 'debris', x: ob.x, y: ob.y + subR * 0.7,
+          vx: ob.vx * 1.05, vy: ob.vy + 88,
+          r: subR, rx: subR, ry: subR * 0.92,
+          rot: ob.rot + 1.2, rotSpd: 2.2, matKey: ob.matKey,
+          rocheSplit: false, hasSplit: true,
+          pts: geo2.pts, craters: geo2.craters, vein: geo2.vein, facet: geo2.facet
+        });
+        obstacles.splice(i, 1);
+        continue;
+      }
 
       // Meteorite fire & smoke trail particles
       if (ob.kind === 'meteor' && Math.random() < 0.88) {
@@ -4441,17 +4608,18 @@
       }
     }
 
-    // Solar Sector ambient heat radiation (blocked by Energy Shield OR Cryo Coolant Insulation, and paused during Mega-Meteorite crisis!)
+    // Solar Sector ambient coronal radiation (Cryo Coolant Clouds grant 100% insulation; Energy Shield mitigates 45% rather than full immunity!)
     solarFlarePhase += dt * 1.15;
     const isSolarFlare = activeSector.id === 'solar' && Math.sin(solarFlarePhase) > 0.55;
-    const takingSolarHeat = activeSector.id === 'solar' && !megaCrisisActive && !player.shield && player.coolShieldTimer <= 0;
+    const takingSolarHeat = activeSector.id === 'solar' && !megaCrisisActive && player.coolShieldTimer <= 0;
     const takingEnvHeat = (envState.heatRate || 0) > 0;
     player.solarHeated = takingSolarHeat || takingEnvHeat;
 
     // Apply Fire-Tail Burn / Solar & Cosmic Radiation / Cryo Insulation & Auto-Cooling
     if (burnedThisFrame || takingSolarHeat || takingEnvHeat) {
       player.burning = burnedThisFrame;
-      const heatRate = (burnedThisFrame ? 46 : 0) + (takingSolarHeat ? (isSolarFlare ? 17 : 9.5) : 0) + (envState.heatRate || 0);
+      const solarRate = takingSolarHeat ? ((isSolarFlare ? 22 : 14) * shieldHeatMult) : 0;
+      const heatRate = (burnedThisFrame ? 46 : 0) + solarRate + (envState.heatRate || 0);
       player.burnIntensity = Math.min(1, player.burnIntensity + dt * (burnedThisFrame ? 7 : 3.2));
       player.coolDelay = burnedThisFrame ? 1.65 : 0.45;
       player.hull -= heatRate * dt;
@@ -4473,6 +4641,7 @@
           }
           player.hull = 55;
           player.invuln = 0.9;
+          player.coolShieldTimer = Math.max(player.coolShieldTimer, 1.5);
           screenShake = 8;
           SFX.shieldBreak();
           spawnShockwave(player.x, player.y, usedExtra ? '#fde047' : '#38bdf8', 50, 0.3);
@@ -4500,7 +4669,8 @@
       }
     }
 
-    // Update particles, shockwaves & floating texts
+    // Update particles, shockwaves & floating texts (hard-capped to prevent memory spikes)
+    if (particles.length > 260) particles.splice(0, particles.length - 260);
     for (let i = particles.length - 1; i >= 0; i--) {
       const p = particles[i];
       p.x += p.vx * dt;
@@ -5137,145 +5307,312 @@
     const megaCrisisActive = !!(megaEvent && (megaEvent.phase === 'warning' || megaEvent.phase === 'impact'));
     const a = envState.alpha;
 
-    // 1. Dark Nebula molecular-cloud darkness + soft forward headlamp cone around ship
+    // 1. Dark Nebula: deep molecular darkness + forward directional headlamp cone around ship
     if (envState.darkAlpha > 0.02) {
       const da = envState.darkAlpha;
       ctx.save();
-      const grad = ctx.createRadialGradient(player.x + 85, player.y, 48, player.x + 65, player.y, 330);
-      grad.addColorStop(0, 'rgba(3,5,12,0)');
-      grad.addColorStop(0.55, `rgba(3,5,12,${(0.45 * da).toFixed(2)})`);
-      grad.addColorStop(1, `rgba(2,3,9,${(0.84 * da).toFixed(2)})`);
+      const grad = ctx.createRadialGradient(player.x + 115, player.y, 44, player.x + 85, player.y, 315);
+      grad.addColorStop(0, 'rgba(2,3,8,0)');
+      grad.addColorStop(0.45, `rgba(2,3,9,${(0.42 * da).toFixed(2)})`);
+      grad.addColorStop(0.82, `rgba(1,2,7,${(0.86 * da).toFixed(2)})`);
+      grad.addColorStop(1, `rgba(1,2,6,${(0.92 * da).toFixed(2)})`);
       ctx.fillStyle = grad;
       ctx.fillRect(0, 0, W, H);
       ctx.restore();
     }
 
-    // 2. Edge-On Galaxy equatorial dark dust lane band
+    // 2. Ice World: crisp cryogenic frost vignette rim + drifting ice crystals
+    if (envState.iceAlpha > 0.02) {
+      const ia = envState.iceAlpha;
+      ctx.save();
+      const fg = ctx.createRadialGradient(W * 0.5, H * 0.5, H * 0.36, W * 0.5, H * 0.5, W * 0.62);
+      fg.addColorStop(0, 'rgba(186,230,253,0)');
+      fg.addColorStop(0.75, `rgba(125,211,252,${(0.10 * ia).toFixed(2)})`);
+      fg.addColorStop(1, `rgba(224,242,254,${(0.32 * ia).toFixed(2)})`);
+      ctx.fillStyle = fg;
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+    }
+
+    // 3. Edge-On Galaxy: thick equatorial dark dust lane across central 37%-63% H
     if (envState.dustAlpha > 0.02) {
       const du = envState.dustAlpha;
       ctx.save();
-      const dg = ctx.createLinearGradient(0, H * 0.38, 0, H * 0.62);
-      dg.addColorStop(0, 'rgba(18,12,16,0)');
-      dg.addColorStop(0.5, `rgba(18,12,16,${(0.52 * du).toFixed(2)})`);
-      dg.addColorStop(1, 'rgba(18,12,16,0)');
+      const y1 = H * 0.37, y2 = H * 0.63;
+      const dg = ctx.createLinearGradient(0, y1, 0, y2);
+      dg.addColorStop(0, 'rgba(20,13,16,0)');
+      dg.addColorStop(0.18, `rgba(22,14,18,${(0.56 * du).toFixed(2)})`);
+      dg.addColorStop(0.5, `rgba(14,9,13,${(0.68 * du).toFixed(2)})`);
+      dg.addColorStop(0.82, `rgba(22,14,18,${(0.56 * du).toFixed(2)})`);
+      dg.addColorStop(1, 'rgba(20,13,16,0)');
       ctx.fillStyle = dg;
-      ctx.fillRect(0, H * 0.38, W, H * 0.24);
+      ctx.fillRect(0, y1, W, y2 - y1);
+      ctx.strokeStyle = `rgba(242,198,134,${(0.28 * du).toFixed(2)})`;
+      ctx.lineWidth = 1.2;
+      ctx.setLineDash([8, 8]);
+      ctx.beginPath();
+      ctx.moveTo(0, y1 + 2); ctx.lineTo(W, y1 + 2);
+      ctx.moveTo(0, y2 - 2); ctx.lineTo(W, y2 - 2);
+      ctx.stroke();
+      ctx.setLineDash([]);
       ctx.restore();
     }
 
     if (megaCrisisActive || a <= 0.03) return;
 
-    // 3. Lava World rising volcanic thermal plumes
+    // 4. Lava World: glowing rising volcanic thermal plumes with ember streaks
     if (hz === 'lava_world') {
       ctx.save();
       for (const pl of envState.plumes) {
         const g = ctx.createLinearGradient(pl.x, H, pl.x, H * 0.22);
-        g.addColorStop(0, `rgba(255,94,38,${(0.32 * a).toFixed(2)})`);
-        g.addColorStop(0.55, `rgba(255,148,62,${(0.16 * a).toFixed(2)})`);
+        g.addColorStop(0, `rgba(255,82,28,${(0.46 * a).toFixed(2)})`);
+        g.addColorStop(0.55, `rgba(255,148,54,${(0.24 * a).toFixed(2)})`);
         g.addColorStop(1, 'rgba(255,148,62,0)');
         ctx.fillStyle = g;
         ctx.fillRect(pl.x - pl.w * 0.5, H * 0.22, pl.w, H * 0.78);
+        // Rising heat-column streaks
+        ctx.strokeStyle = `rgba(254,215,170,${(0.32 * a).toFixed(2)})`;
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        for (let k = -1; k <= 1; k++) {
+          const sx = pl.x + k * (pl.w * 0.26);
+          const sy = H - ((animTime * 190 + pl.phase * 40 + (k + 1) * 65) % (H * 0.72));
+          ctx.moveTo(sx, sy); ctx.lineTo(sx, sy - 24);
+        }
+        ctx.stroke();
       }
       ctx.restore();
     }
 
-    // 4. Planetary Nebula expanding ionized shell wave
+    // 5. Planetary Nebula: expanding luminous ionized shell ring
     if (hz === 'planetary_nebula' && envState.waveActive) {
       ctx.save();
-      ctx.strokeStyle = `rgba(104,242,232,${(0.45 * a).toFixed(2)})`;
-      ctx.lineWidth = 4;
+      ctx.strokeStyle = `rgba(104,242,232,${(0.62 * a).toFixed(2)})`;
+      ctx.lineWidth = 5;
       ctx.beginPath();
       ctx.arc(planetX, planetY, envState.waveRadius, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.strokeStyle = `rgba(255,134,102,${(0.34 * a).toFixed(2)})`;
+      ctx.lineWidth = 12;
+      ctx.beginPath();
+      ctx.arc(planetX, planetY, Math.max(4, envState.waveRadius - 6), 0, Math.PI * 2);
       ctx.stroke();
       ctx.restore();
     }
 
-    // 5. Supernova Remnant shockwave front
+    // 6. Supernova Remnant: sweeping shockwave wall with clearly marked cyan-green calm gap
     if (hz === 'supernova_remnant' && envState.snPhase !== 'idle') {
       ctx.save();
+      const gy = envState.snGapY;
+      const gHalf = envState.snGapH * 0.5;
+      const gTop = gy - gHalf;
+      const gBot = gy + gHalf;
       if (envState.snPhase === 'warn') {
-        const p = 0.25 + 0.25 * Math.sin(animTime * 16);
-        ctx.fillStyle = `rgba(255,120,72,${(p * a).toFixed(2)})`;
-        ctx.fillRect(W - 18, 0, 18, H);
+        const p = 0.30 + 0.28 * Math.sin(animTime * 18);
+        ctx.fillStyle = `rgba(255,108,62,${(p * a).toFixed(2)})`;
+        ctx.fillRect(W - 22, 0, 22, Math.max(0, gTop));
+        ctx.fillRect(W - 22, gBot, 22, Math.max(0, H - gBot));
+        // Highlight safe calm gap corridor
+        ctx.fillStyle = `rgba(74,222,128,${(0.22 * a).toFixed(2)})`;
+        ctx.fillRect(W - 44, gTop, 44, envState.snGapH);
+        ctx.strokeStyle = `rgba(134,239,172,${(0.88 * a).toFixed(2)})`;
+        ctx.lineWidth = 2;
+        ctx.strokeRect(W - 42, gTop + 1, 40, envState.snGapH - 2);
       } else {
-        const sg = ctx.createLinearGradient(envState.snX - 45, 0, envState.snX + 45, 0);
+        const sx = envState.snX;
+        const sg = ctx.createLinearGradient(sx - 40, 0, sx + 40, 0);
         sg.addColorStop(0, 'rgba(98,206,255,0)');
-        sg.addColorStop(0.5, `rgba(255,156,96,${(0.52 * a).toFixed(2)})`);
+        sg.addColorStop(0.5, `rgba(255,140,78,${(0.68 * a).toFixed(2)})`);
         sg.addColorStop(1, 'rgba(98,206,255,0)');
         ctx.fillStyle = sg;
-        ctx.fillRect(envState.snX - 45, 0, 90, H);
+        ctx.fillRect(sx - 40, 0, 80, Math.max(0, gTop));
+        ctx.fillRect(sx - 40, gBot, 80, Math.max(0, H - gBot));
+        // Bright safe-gap edges so player sees exact opening
+        ctx.strokeStyle = `rgba(134,239,172,${(0.85 * a).toFixed(2)})`;
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.moveTo(sx - 24, gTop); ctx.lineTo(sx + 24, gTop);
+        ctx.moveTo(sx - 24, gBot); ctx.lineTo(sx + 24, gBot);
+        ctx.stroke();
       }
       ctx.restore();
     }
 
-    // 6. Pulsar sweeping relativistic jet telegraph & active beam
+    // 7. Pulsar: sweeping twin-pole relativistic lighthouse beam
     if (hz === 'pulsar' && envState.pulsarPhase !== 'idle') {
       ctx.save();
       ctx.translate(envState.pulsarX, envState.pulsarY);
       ctx.rotate(envState.pulsarAngle);
       if (envState.pulsarPhase === 'warn') {
-        ctx.strokeStyle = `rgba(84,232,255,${(0.5 + 0.35 * Math.sin(animTime * 18)).toFixed(2)})`;
-        ctx.lineWidth = 2.2;
+        ctx.strokeStyle = `rgba(84,232,255,${(0.55 + 0.35 * Math.sin(animTime * 18)).toFixed(2)})`;
+        ctx.lineWidth = 2.4;
         ctx.setLineDash([12, 10]);
         ctx.beginPath(); ctx.moveTo(-1600, 0); ctx.lineTo(1600, 0); ctx.stroke();
         ctx.setLineDash([]);
       } else {
-        const bg = ctx.createLinearGradient(0, -34, 0, 34);
+        const bg = ctx.createLinearGradient(0, -30, 0, 30);
         bg.addColorStop(0, 'rgba(46,216,255,0)');
-        bg.addColorStop(0.5, 'rgba(220,252,255,0.82)');
+        bg.addColorStop(0.5, 'rgba(224,252,255,0.88)');
         bg.addColorStop(1, 'rgba(46,216,255,0)');
         ctx.fillStyle = bg;
-        ctx.fillRect(-1600, -34, 3200, 68);
+        ctx.fillRect(-1600, -30, 3200, 60);
       }
       ctx.restore();
     }
 
-    // 7. Quasar relativistic jet warning rail & active narrow jet
+    // 8. Quasar: telegraphed horizontal relativistic jet rail
     if (hz === 'quasar' && envState.quasarPhase !== 'idle') {
       ctx.save();
       const qy = envState.quasarY;
       if (envState.quasarPhase === 'warn') {
-        const p = 0.22 + 0.22 * Math.sin(animTime * 18);
+        const p = 0.24 + 0.22 * Math.sin(animTime * 18);
         ctx.fillStyle = `rgba(118,212,255,${p.toFixed(2)})`;
-        ctx.fillRect(0, qy - 32, W, 64);
-        ctx.strokeStyle = 'rgba(220,248,255,0.75)';
-        ctx.lineWidth = 1.6;
+        ctx.fillRect(0, qy - 34, W, 68);
+        ctx.strokeStyle = 'rgba(220,248,255,0.85)';
+        ctx.lineWidth = 1.8;
         ctx.setLineDash([14, 10]);
         ctx.beginPath(); ctx.moveTo(0, qy); ctx.lineTo(W, qy); ctx.stroke();
         ctx.setLineDash([]);
       } else {
-        const qg = ctx.createLinearGradient(0, qy - 34, 0, qy + 34);
+        const qg = ctx.createLinearGradient(0, qy - 36, 0, qy + 36);
         qg.addColorStop(0, 'rgba(118,212,255,0)');
-        qg.addColorStop(0.5, 'rgba(255,252,236,0.88)');
+        qg.addColorStop(0.5, 'rgba(255,252,236,0.92)');
         qg.addColorStop(1, 'rgba(118,212,255,0)');
         ctx.fillStyle = qg;
-        ctx.fillRect(0, qy - 34, W, 68);
+        ctx.fillRect(0, qy - 36, W, 72);
       }
       ctx.restore();
     }
 
-    // 8. White Dwarf EUV flash wash
-    if (hz === 'white_dwarf' && envState.wdPhase === 'flash') {
+    // 9. White Dwarf: telegraphed vertical EUV radiation column (100% dodgeable horizontally!)
+    if (hz === 'white_dwarf' && envState.wdPhase !== 'idle') {
       ctx.save();
-      ctx.fillStyle = `rgba(214,236,255,${(0.24 * a).toFixed(2)})`;
-      ctx.fillRect(0, 0, W, H);
+      const wx = envState.wdX;
+      const wh = envState.wdW * 0.5;
+      if (envState.wdPhase === 'warn') {
+        const p = 0.16 + 0.16 * Math.sin(animTime * 18);
+        ctx.fillStyle = `rgba(186,230,253,${(p * a).toFixed(2)})`;
+        ctx.fillRect(wx - wh, 0, envState.wdW, H);
+        ctx.strokeStyle = `rgba(224,242,254,${(0.78 * a).toFixed(2)})`;
+        ctx.lineWidth = 1.8;
+        ctx.setLineDash([10, 8]);
+        ctx.beginPath();
+        ctx.moveTo(wx - wh, 0); ctx.lineTo(wx - wh, H);
+        ctx.moveTo(wx + wh, 0); ctx.lineTo(wx + wh, H);
+        ctx.stroke();
+        ctx.setLineDash([]);
+      } else {
+        const wg = ctx.createLinearGradient(wx - wh, 0, wx + wh, 0);
+        wg.addColorStop(0, 'rgba(147,197,253,0)');
+        wg.addColorStop(0.2, `rgba(219,234,254,${(0.55 * a).toFixed(2)})`);
+        wg.addColorStop(0.5, `rgba(255,255,255,${(0.84 * a).toFixed(2)})`);
+        wg.addColorStop(0.8, `rgba(219,234,254,${(0.55 * a).toFixed(2)})`);
+        wg.addColorStop(1, 'rgba(147,197,253,0)');
+        ctx.fillStyle = wg;
+        ctx.fillRect(wx - wh, 0, envState.wdW, H);
+      }
       ctx.restore();
     }
 
-    // 9. Subtle directional flow streaks for wind / tidal sectors
-    if (hz === 'gas_giant' || hz === 'great_comet' || hz === 'binary_moons' || hz === 'spiral_galaxy') {
+    // 10. Gas Giant: clear upper/lower alternating zonal jet-stream streaks
+    if (hz === 'gas_giant') {
+      const shearDir = Math.sin(animTime * 0.45) >= 0 ? 1 : -1;
       ctx.save();
-      ctx.strokeStyle = rgbStr(activeSec.accent, 0.16 * a);
+      ctx.strokeStyle = `rgba(255,196,138,${(0.26 * a).toFixed(2)})`;
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      for (let i = 0; i < 12; i++) {
+        const isUpper = i % 2 === 0;
+        const dir = (isUpper ? -1 : 1) * shearDir;
+        const sx = ((i * 155 + animTime * 260 * dir) % (W + 140) + W + 140) % (W + 140) - 70;
+        const sy = isUpper ? (42 + (i * 23) % (H * 0.40)) : (H * 0.56 + (i * 23) % (H * 0.36));
+        ctx.moveTo(sx, sy); ctx.lineTo(sx + dir * 72, sy);
+      }
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // 11. Great Comet: vivid diagonal cyan ion-tail & golden dust-tail headwind streaks
+    if (hz === 'great_comet') {
+      ctx.save();
+      for (let i = 0; i < 12; i++) {
+        const sx = ((i * 140 - animTime * 340) % (W + 160) + W + 160) % (W + 160) - 80;
+        const sy = ((i * 73 + animTime * 125) % (H + 80)) - 40;
+        ctx.strokeStyle = i % 2 === 0 ? `rgba(125,211,252,${(0.32 * a).toFixed(2)})` : `rgba(253,224,138,${(0.24 * a).toFixed(2)})`;
+        ctx.lineWidth = i % 2 === 0 ? 1.8 : 1.3;
+        ctx.beginPath();
+        ctx.moveTo(sx, sy);
+        ctx.lineTo(sx - 78, sy + 29);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    // 12. Spiral Galaxy: sweeping diagonal glowing density-wave bands
+    if (hz === 'spiral_galaxy') {
+      ctx.save();
+      for (let k = 0; k < 4; k++) {
+        const bx = ((k * 310 + animTime * 145) % (W + 300)) - 150;
+        const grad = ctx.createLinearGradient(bx - 55, 0, bx + 55, 0);
+        grad.addColorStop(0, 'rgba(126,168,248,0)');
+        grad.addColorStop(0.5, `rgba(147,197,253,${(0.14 * a).toFixed(2)})`);
+        grad.addColorStop(1, 'rgba(126,168,248,0)');
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.moveTo(bx - 55, 0); ctx.lineTo(bx + 55, 0);
+        ctx.lineTo(bx - 25, H); ctx.lineTo(bx - 135, H);
+        ctx.closePath();
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    // 13. Binary Moons: subtle tidal wave pulse indicator along side rails
+    if (hz === 'binary_moons') {
+      const tide = Math.sin(animTime * 1.35);
+      ctx.save();
+      ctx.fillStyle = tide < 0
+        ? `rgba(125,211,252,${(Math.abs(tide) * 0.22 * a).toFixed(2)})`
+        : `rgba(167,139,250,${(Math.abs(tide) * 0.22 * a).toFixed(2)})`;
+      if (tide < 0) {
+        ctx.fillRect(0, 0, W, 10);
+      } else {
+        ctx.fillRect(0, H - 10, W, 10);
+      }
+      ctx.restore();
+    }
+
+    // 14. Binary Stars: rotating orbital gravity vector streamlines
+    if (hz === 'binary_stars') {
+      const ang = animTime * 0.72;
+      const vx = Math.cos(ang) * 44, vy = Math.sin(ang) * 26;
+      ctx.save();
+      ctx.strokeStyle = `rgba(186,230,253,${(0.20 * a).toFixed(2)})`;
       ctx.lineWidth = 1.4;
       ctx.beginPath();
       for (let i = 0; i < 8; i++) {
-        const sx = ((i * 190 - animTime * (hz === 'great_comet' ? 210 : 120)) % (W + 140) + W + 140) % (W + 140) - 70;
-        const sy = 70 + (i * 82) % (H - 140);
-        if (hz === 'great_comet') { ctx.moveTo(sx, sy); ctx.lineTo(sx - 56, sy + 22); }
-        else if (hz === 'binary_moons' || hz === 'spiral_galaxy') { ctx.moveTo(sx, sy); ctx.lineTo(sx + 48, sy + Math.sin(animTime * 1.15 + i) * 14); }
-        else { ctx.moveTo(sx, sy); ctx.lineTo(sx + (sy < H * 0.5 ? -62 : 62), sy); }
+        const sx = 90 + (i % 4) * 250;
+        const sy = i < 4 ? 85 : 250;
+        ctx.moveTo(sx, sy); ctx.lineTo(sx + vx, sy + vy);
       }
       ctx.stroke();
+      ctx.restore();
+    }
+
+    // 15. Colliding Galaxies: opposing diagonal tidal cross-stream ribbons
+    if (hz === 'colliding_galaxies') {
+      ctx.save();
+      ctx.lineWidth = 1.5;
+      for (let i = 0; i < 8; i++) {
+        const upper = i % 2 === 0;
+        const sx = ((i * 185 - animTime * 200) % (W + 140) + W + 140) % (W + 140) - 70;
+        const sy = upper ? (48 + (i * 29) % 110) : (H - 48 - (i * 29) % 110);
+        ctx.strokeStyle = upper ? `rgba(192,132,252,${(0.24 * a).toFixed(2)})` : `rgba(114,200,255,${(0.24 * a).toFixed(2)})`;
+        ctx.beginPath();
+        ctx.moveTo(sx, sy);
+        ctx.lineTo(sx - 64, sy + (upper ? 26 : -26));
+        ctx.stroke();
+      }
       ctx.restore();
     }
   }
@@ -5336,12 +5673,12 @@
     ctx.beginPath();
     ctx.moveTo(0, TOP_BOUND - 14);
     ctx.lineTo(W, TOP_BOUND - 14);
-    if (difficulty !== 'hard' || revengeMode) {
+    if (revengeMode) {
       ctx.moveTo(0, BOT_BOUND + 14);
       ctx.lineTo(W, BOT_BOUND + 14);
     }
     ctx.stroke();
-    if (difficulty === 'hard' && !revengeMode) {
+    if (!revengeMode) {
       const abyssGrad = ctx.createLinearGradient(0, H - 16, 0, H);
       abyssGrad.addColorStop(0, 'rgba(239, 68, 68, 0)');
       abyssGrad.addColorStop(1, 'rgba(239, 68, 68, 0.24)');
@@ -5352,7 +5689,6 @@
   }
 
   function drawEdgeWarnings() {
-    if (difficulty === 'hard' && !revengeMode) return;
     for (const w of warnings) {
       const pulse = 0.45 + 0.55 * Math.sin(animTime * 28);
       const alpha = Math.min(1, (w.life / w.maxLife) * 1.4) * pulse;
@@ -5537,6 +5873,21 @@
           ctx.lineWidth = 0.8;
           ctx.stroke();
           ctx.globalAlpha = 1;
+        }
+
+        // Roche-limit glowing tidal fracture lines right before rock splits mid-flight
+        if (ob.rocheSplit && !ob.hasSplit && ob.x < ob.splitX + 190) {
+          const warnIntensity = Math.min(1, Math.max(0.25, 1 - (ob.x - ob.splitX) / 190));
+          ctx.strokeStyle = `rgba(255, 148, 56, ${(0.55 + 0.45 * warnIntensity).toFixed(2)})`;
+          ctx.lineWidth = 2.4;
+          ctx.beginPath();
+          ctx.moveTo(-ob.rx * 0.85, -ob.ry * 0.25);
+          ctx.lineTo(0, ob.ry * 0.08);
+          ctx.lineTo(ob.rx * 0.85, -ob.ry * 0.15);
+          ctx.stroke();
+          ctx.strokeStyle = '#fef08a';
+          ctx.lineWidth = 1.0;
+          ctx.stroke();
         }
 
         ctx.restore(); // end clip
@@ -6330,14 +6681,28 @@
 
   function drawNebulaFogOverlay() {
     if (nebulaAlpha <= 0.02) return;
-    // Fog of war centered on player's near-field radar sweep (keeps close threats clear while dimming distant view)
+    // Drifting localized ionized emission-nebula cloud banks (obscures obstacles inside clouds while leaving clear windows between!)
     ctx.save();
-    const fogGrad = ctx.createRadialGradient(player.x + 55, player.y, 115, player.x + 55, player.y, 330);
-    fogGrad.addColorStop(0, 'rgba(6, 18, 30, 0)');
-    fogGrad.addColorStop(0.55, `rgba(10, 30, 46, ${(0.48 * nebulaAlpha).toFixed(2)})`);
-    fogGrad.addColorStop(1, `rgba(4, 14, 24, ${(0.82 * nebulaAlpha).toFixed(2)})`);
-    ctx.fillStyle = fogGrad;
-    ctx.fillRect(0, 0, W, H);
+    for (const nc of envState.nebulaClouds) {
+      ctx.save();
+      ctx.translate(nc.x, nc.y);
+      ctx.scale(1, nc.ry / nc.rx);
+      const cg = ctx.createRadialGradient(0, 0, nc.rx * 0.12, 0, 0, nc.rx);
+      if (nc.hue === 'magenta') {
+        cg.addColorStop(0, `rgba(190, 46, 128, ${(0.76 * nebulaAlpha).toFixed(2)})`);
+        cg.addColorStop(0.52, `rgba(120, 28, 92, ${(0.56 * nebulaAlpha).toFixed(2)})`);
+        cg.addColorStop(1, 'rgba(64, 16, 60, 0)');
+      } else {
+        cg.addColorStop(0, `rgba(42, 168, 212, ${(0.72 * nebulaAlpha).toFixed(2)})`);
+        cg.addColorStop(0.52, `rgba(22, 92, 134, ${(0.52 * nebulaAlpha).toFixed(2)})`);
+        cg.addColorStop(1, 'rgba(12, 44, 72, 0)');
+      }
+      ctx.fillStyle = cg;
+      ctx.beginPath();
+      ctx.arc(0, 0, nc.rx, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
     ctx.restore();
   }
 
@@ -6707,6 +7072,9 @@
     if (typeof isXActive === 'function' && isXActive()) {
       return;
     }
+    if (LEADERBOARD.isOpen() && e.code !== 'Escape' && e.code !== 'KeyL') {
+      return;
+    }
     if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW') {
       e.preventDefault();
       kbKeys.thrust = true;
@@ -6916,14 +7284,6 @@
       else startRevengeMode();
     });
   }
-  function setDifficulty(mode) {
-    difficulty = mode === 'hard' ? 'hard' : 'normal';
-    try { localStorage.setItem(LS_DIFF, difficulty); } catch {}
-    syncModeButtons();
-    updateHUD();
-  }
-  if (diffNormalBtn) diffNormalBtn.addEventListener('click', () => setDifficulty('normal'));
-  if (diffHardBtn) diffHardBtn.addEventListener('click', () => setDifficulty('hard'));
   async function resetCurrentAccount() {
     const oldPid = playerId;
     if (confirmResetBtn) confirmResetBtn.disabled = true;
